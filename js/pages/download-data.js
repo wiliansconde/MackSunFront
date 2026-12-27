@@ -1,0 +1,162 @@
+/*
+ * A busca. Os cartoes, as resolucoes e o que cada perfil abre vem do back (public/products/instruments).
+ * Nao ha nada por instrumento aqui: instrumento ou resolucao nova no catalogo aparece sozinha.
+ */
+import { call } from '../core/api.js';
+import { FORMATS, SearchResult } from './download-result.js';
+import { DOWNLOAD_HELP, ORIGIN_TEXT } from './download-help.js';
+import { MAPS, ORIGINS, cadenceText, originOf } from '../core/labels.js';
+import { profileName } from '../core/profiles.js';
+import { withQuery } from '../core/routes.js';
+import { refreshHeader } from '../core/layout.js';
+import { endSession, role, updateUser, user } from '../core/session.js';
+import { busy, byId, card, field, heading, inputOf, link, node, part, press, submit, text, validate, withIcon } from '../core/ui.js';
+
+const DAY = 864e5;
+const LOCKS = {
+    VISITOR: ['Resolutions with a lock only need a free account. ', ['Create account', 'register']],
+    SOLAR_PHYSICIST: ['Resolutions with a lock need the CRAAM Researcher profile. ', ['Ask for another profile', 'request-upgrade']]
+};
+
+let catalog;            // o que o back respondeu
+let choice;             // { instrument, group, label }
+let format = 'FITS';
+const period = { from: '', to: '' };
+const known = new Map();        // o periodo com dado de cada opcao ja escolhida
+
+const isSame = (a, b) => a && a.instrument === b.instrument && a.group === b.group && a.label === b.label;
+const groupOf = ({ instrument, group }) => catalog.instruments.find(item => item.instrument === instrument)?.groups.find(({ name }) => name === group);
+const optionOf = wanted => groupOf(wanted)?.options.find(({ label }) => label === wanted.label);
+const optionText = (group, label) => (group === MAPS ? 'Map images' : cadenceText(label));
+const addDays = (day, count) => new Date(Date.parse(day) + count * DAY).toISOString().slice(0, 10);
+
+/** A cadencia mais longa que o perfil abre no instrumento pedido, ou no primeiro da lista. */
+function firstChoice(instrument) {
+    const item = catalog.instruments.find(entry => entry.instrument === instrument) || catalog.instruments[0];
+    for (const { name, options } of item?.groups || []) {
+        const open = options.filter(({ allowed }) => allowed);
+        if (open.length) return { instrument: item.instrument, group: name, label: open.at(-1).label };
+    }
+    return null;
+}
+
+async function loadCatalog() {
+    catalog = await call('public/products/instruments');
+    if (catalog.profile === 'VISITOR' && role() !== 'VISITOR') {
+        endSession();       // o servidor nao aceitou o token, mas a busca e aberta e nao responde 401
+        return;
+    }
+    if (user() && catalog.profile !== role()) {
+        updateUser({ profile: { ...user().profile, type: catalog.profile } });
+        refreshHeader('download-data');
+    }
+    if (!choice || !optionOf(choice)?.allowed) choice = firstChoice(choice?.instrument);
+}
+
+const result = new SearchResult({
+    /** O perfil mudou desde que a pagina abriu: os cadeados sao desenhados de novo. */
+    onDenied: () => loadCatalog().then(draw),
+    onDay: day => { Object.assign(period, { from: day, to: day }); draw(); search(); }
+});
+
+function optionInput(instrument, group, { label, allowed }) {
+    const value = { instrument, group, label };
+    const input = node('input', { type: 'radio', name: 'resolucao', disabled: !allowed, checked: isSame(choice, value),
+        onchange: () => { choice = value; draw(); document.querySelector('[name=resolucao]:checked').focus({ preventScroll: true }); } });
+    return node('label', { className: 'choice' }, input, optionText(group, label), !allowed && node('span', { className: 'lock', role: 'img', ariaLabel: 'Locked for this profile' }));
+}
+
+function instrumentCard({ instrument, frequency, groups }) {
+    return node('fieldset', { className: `choice-group ${instrument === choice?.instrument ? 'is-chosen' : ''}` }, node('legend', { textContent: instrument }), text(frequency, 'hint'),
+        ...groups.map(({ name, options }) => node('div', { className: 'grupo_opcoes' }, node('p', { className: 'grupo_nome', textContent: name }),
+            // A nativa e a derivada ficam em linhas separadas, porque sao dados diferentes.
+            ...['', ...ORIGINS].map(origin => [origin, options.filter(({ label }) => originOf(label) === origin)]).filter(([, list]) => list.length).map(([origin, list]) =>
+                node('div', { className: 'choices' }, origin && node('span', { textContent: origin }), ...list.map(option => optionInput(instrument, name, option)))))));
+}
+
+/** O periodo com dado da opcao escolhida, embaixo das datas e nos limites do calendario. */
+async function showPeriod() {
+    const wanted = choice;
+    const key = JSON.stringify(wanted);
+    if (!known.has(key)) {
+        const answer = await call(withQuery('public/products/period', wanted)).catch(() => null);
+        if (!answer) return;     // sem o periodo a busca funciona do mesmo jeito
+        known.set(key, answer);
+    }
+    if (!isSame(choice, wanted)) return;
+    const { firstDay, lastDay } = known.get(key);
+    const origin = originOf(wanted.label).toLowerCase();
+    byId('periodo').replaceChildren(firstDay ? `${optionText(wanted.group, wanted.label)}${origin && ` ${origin}`}: data ${firstDay === lastDay ? `only on ${firstDay}` : `from ${firstDay} to ${lastDay}`}. ` : 'No data available yet.',
+        ...(firstDay ? [link('See the days with data', withQuery('instruments', { instrument: wanted.instrument }))] : []));
+    if (firstDay) ['inicio', 'fim'].forEach(id => Object.assign(byId(id), { min: firstDay, max: lastDay }));
+}
+
+const date = (id, label, key) => field(label, inputOf(id, { type: 'date', value: period[key], onchange: event => { period[key] = event.target.value; } }), { half: true });
+
+function draw() {
+    const { profile, maxDays, instruments } = catalog;
+    if (!choice) {
+        byId('busca').replaceChildren(card('', heading('Download Solar Data', { help: DOWNLOAD_HELP }), text('No data is available at the moment.')));
+        return;
+    }
+    const { formats } = optionOf(choice);
+    const isOffered = name => FORMATS[name].every(entry => formats.includes(entry));
+    if (!isOffered(format)) format = Object.keys(FORMATS).find(isOffered);
+    const limited = profile !== 'ADMINISTRATOR';
+    const lock = LOCKS[profile];
+    const form = node('form', { noValidate: true, onsubmit: event => { event.preventDefault(); search(event.submitter); } },
+        heading('Download Solar Data', { help: DOWNLOAD_HELP, note: `${profileName(profile)}. ${limited ? `Up to ${maxDays} days per search.` : 'No limit of days.'}` }),
+        part('1. Instrument and resolution', text(`${ORIGIN_TEXT} If you are not sure, start with 1 s.`, 'intro'),
+            lock && node('p', { className: 'notice' }, node('strong', { textContent: 'All data is free. ' }), lock[0], link(...lock[1])), node('div', { className: 'cards' }, ...instruments.map(instrumentCard))),
+        node('div', { className: 'duas' },
+            part('2. Period (UTC)', node('div', { className: 'fields' }, date('inicio', 'Start', 'from'), date('fim', 'End', 'to')), node('p', { className: 'hint', id: 'periodo' })),
+            part('3. Format', node('div', { className: 'choices' }, ...Object.keys(FORMATS).map(name => node('label', { className: 'choice' },
+                node('input', { type: 'radio', name: 'formato', checked: name === format, disabled: !isOffered(name), onchange: () => { format = name; } }), name))),
+            node('p', { className: 'hint' }, isOffered('CSV') ? 'FITS is the best choice for research. CSV opens in any program. ' : choice.group === MAPS ? 'Each map has the data in FITS and the image in PNG. ' : 'CSV exists only for 1 s and metadata. ',
+                link('See the columns of each file', withQuery('columns', { instrument: choice.instrument, data: `${choice.group}|${choice.label}` }))))),
+        node('div', { className: 'form-actions' }, press('Clear', clear, 'outline'), withIcon('search', submit('Search'))));
+    byId('busca').replaceChildren(card('', form));
+    showPeriod();
+}
+
+function clear() {
+    Object.assign(period, { from: '', to: '' });
+    format = 'FITS';
+    choice = firstChoice();
+    result.clear();
+    draw();
+}
+
+function isPeriodRight() {
+    const limited = catalog.profile !== 'ADMINISTRATOR';
+    const days = (Date.parse(period.to) - Date.parse(period.from)) / DAY + 1;
+    const end = !period.to ? 'Enter the end date.' : days < 1 ? 'The end is before the start.'
+        : limited && days > catalog.maxDays ? `This period has ${days} days. The limit is ${catalog.maxDays} per search.` : '';
+    return validate([['inicio', period.from ? '' : 'Enter the start date.'], ['fim', end]]);
+}
+
+async function search(button) {
+    if (!isPeriodRight()) return;
+    await busy(button, () => result.search({ ...choice, formats: FORMATS[format], startDate: period.from, endDate: period.to }));
+}
+
+/** O link do calendario ou de um flare traz o instrumento e os dias. A pagina abre com a busca feita. */
+function searchLinked({ instrument, day, until }) {
+    if (!day) return;
+    if (choice?.instrument !== instrument) {
+        result.showNothingOpen(instrument);
+        return;
+    }
+    const limit = catalog.profile === 'ADMINISTRATOR' ? until || day : addDays(day, catalog.maxDays - 1);
+    Object.assign(period, { from: day, to: (until || day) < limit ? until || day : limit });
+    draw();
+    search();
+}
+
+export default async function render(linked) {
+    choice = linked.instrument && { instrument: linked.instrument };
+    await loadCatalog();
+    setTimeout(() => { draw(); searchLinked(linked); });
+    return [node('div', { id: 'busca' }), result.place, card('strip', node('p', {}, node('strong', { textContent: 'Need a specific data structure? ' }),
+        'For raw files, extra metadata or a custom selection, ', link('contact our support team', 'contact'), '.'))];
+}

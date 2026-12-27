@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Instruments | MackSun</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/assets/img/favicon-32x32.png">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script src="/js/const.js" defer></script>
+    <script type="module" src="/js/app.js"></script>
+</head>
+<body data-page="admin-instruments" data-module="admin/instruments">
+    <main class="page">
+        <div id="tela_admin">
+        <section class="card">
+            <div class="page-head"><h1 class="title">Instruments</h1><div class="page-head-actions" id="ajuda_lista"></div></div>
+            <p class="intro">What the portal shows about each instrument. The instrument, its resolutions and its dates arrive from the pipeline, and are updated every time JOB 05 runs.</p>
+            <p id="mensagem" role="status" hidden></p>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Position</th><th>Instrument</th><th>Status</th><th>Resolutions</th><th>Data available</th><th>Actions</th></tr></thead>
+                <tbody id="tbody_instrumentos"><tr><td colspan="6">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <div id="tela_edicao" hidden>
+        <section class="card">
+            <button type="button" class="btn btn-link" id="btn_voltar">Back to Instruments</button>
+            <div class="page-head"><h1 class="title" id="titulo_edicao"></h1><span id="situacao_edicao"></span></div>
+            <p class="notice"><strong>This changes only the portal pages.</strong> The data files come from the pipeline and are not affected by anything written here.</p>
+            <div class="edicao">
+              <nav class="side-nav" id="menu_edicao" aria-label="Portal pages with this instrument"></nav>
+              <form id="form_instrumento" novalidate></form>
+            </div>
+            <div class="edicao_barra">
+              <p id="mensagem_modal" role="status"></p>
+              <button type="button" id="btn_cancelar" class="btn btn-outline">Discard changes</button>
+              <button type="submit" form="form_instrumento" id="btn_salvar" class="btn btn-primary">Save</button>
+            </div>
+          </section>
+        </div>
+        <div hidden id="moldes">
+          <div id="molde_acesso">
+            <div class="niveis" id="niveis"></div>
+            <div class="table-wrap" id="resolucoes">
+              <table class="table">
+                <thead><tr><th>Content <span class="source source-pipeline">Pipeline</span></th><th>Resolution</th><th>Origin</th><th>Formats</th><th>Days with data</th><th>Who can search <span class="source source-person">Administrator</span></th></tr></thead>
+                <tbody id="tbody_resolucoes"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="molde_arquivos"><p class="hint">Files with the same columns are together. Write one sentence about what they have.</p><div id="lista_arquivos"></div></div>
+          <div id="molde_notas"><p class="hint">Texts that help interpret the data, such as the calibration already applied. They explain the processing, and do not change it.</p>
+            <div id="lista_notas"></div><button type="button" id="btn_nova_nota" class="btn btn-primary btn-add">Add explanation</button></div>
+          <div id="molde_dias"></div>
+          <div id="molde_exemplo"><p class="hint">Copied from the most recent 1 s CSV file. Nothing to fill in here.</p><details><summary>See the example</summary><pre id="exemplo" tabindex="0"></pre></details></div>
+          <div id="molde_campos">
+            <p class="hint">Name, type and unit are read from the files. You write the explanation, or hide what the researcher does not need.</p>
+            <div class="toggles" id="campos_de" role="group" aria-label="Show the fields of"></div>
+            <p id="campos_onde" class="hint"></p>
+            <div class="colunas_filtro">
+              <label>Find a field <input type="search" id="busca_coluna" placeholder="TIME_FLAG"></label>
+              <label class="opcao_visivel"><input type="checkbox" id="so_sem_descricao"> Only without explanation</label>
+              <button type="button" id="btn_nova_coluna" class="btn btn-primary btn-add">Document another field</button>
+            </div>
+            <div class="nova_coluna" id="nova_coluna" hidden>
+              <p>For a field that exists in the files and is not on the list. This does not create a field in the files.</p>
+              <label>Name<b>*</b> <input type="text" id="nova_nome" maxlength="60" placeholder="COLUMN_NAME"></label>
+              <label>Type <select id="nova_tipo"><option>Float</option><option>Integer</option><option>String</option><option>DateTime</option></select></label>
+              <label>Unit <input type="text" id="nova_unidade" maxlength="30"></label>
+              <label>Where it is <select id="nova_onde"></select></label>
+              <label class="nova_descricao">Explanation<b>*</b> <input type="text" id="nova_texto" maxlength="300"></label>
+              <p id="nova_erro" role="alert"></p>
+              <div class="nova_botoes">
+                <button type="button" id="btn_incluir" class="btn">Add to the page</button>
+                <button type="button" id="btn_desistir" class="btn btn-outline">Cancel</button>
+              </div>
+            </div>
+            <p id="colunas_texto" class="hint" role="status"></p>
+            <div class="table-wrap">
+              <table class="table tabela_colunas">
+                <thead><tr><th>Field <span class="source source-pipeline">Pipeline</span></th><th>Type and unit <span class="source source-pipeline">Pipeline</span></th><th>When it exists <span class="source source-pipeline">Pipeline</span></th><th>Explanation <span class="source source-person">Administrator</span></th><th>On the page <span class="source source-person">Administrator</span></th></tr></thead>
+                <tbody id="tbody_colunas"></tbody>
+              </table>
+            </div>
+            <details id="removidas"><summary></summary><p class="hint">These fields are still in the data files. Only the portal does not show them.</p><ul id="lista_removidas"></ul></details>
+          </div>
+        </div>
+    </main>
+    <div id="modal_previa" class="modal is-closed" role="dialog" aria-modal="true" aria-labelledby="previa_titulo">
+      <div class="modal-box previa_janela">
+        <div class="page-head"><div><h2 class="title" id="previa_titulo"></h2><p>With what is written now, saved or not.</p></div><button type="button" id="previa_fechar" class="btn btn-outline">Close</button></div>
+        <div id="previa_conteudo"></div>
+      </div>
+    </div>
+    <div id="modal_sair" class="modal is-closed" role="dialog" aria-modal="true" aria-label="Unsaved changes">
+      <div class="modal-box"><p id="texto_sair"></p>
+        <div class="modal-actions"><button type="button" id="btn_sair" class="btn btn-danger-solid">Discard changes</button><button type="button" id="btn_ficar" class="btn btn-outline">Keep editing</button></div></div>
+    </div>
+    <div id="modal_excluir" class="modal is-closed" role="dialog" aria-modal="true" aria-label="Delete the registration">
+      <div class="modal-box"><p id="texto_excluir"></p><p id="mensagem_excluir" role="alert" hidden></p>
+        <div class="modal-actions"><button type="button" id="btn_confirmar_exclusao" class="btn btn-danger-solid">Delete</button><button type="button" id="btn_cancelar_exclusao" class="btn btn-outline">Cancel</button></div></div>
+    </div>
+</body>
+</html>

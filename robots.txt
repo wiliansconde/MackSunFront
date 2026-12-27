@@ -1,24 +1,6 @@
-# Permitir acesso geral
+# As paginas de conta e de administracao levam noindex no proprio HTML.
+# Para o buscador ler esse aviso, elas nao podem estar bloqueadas aqui.
 User-agent: *
 Allow: /
 
-# Bloquear páginas sensíveis ou irrelevantes
-Disallow: /login
-Disallow: /register
-Disallow: /esquecisenha
-Disallow: /requisicaosenha
-Disallow: /change-password
-Disallow: /request-upgrade
-Disallow: /export-history
-Disallow: /admin/
-
-# Sitemap para facilitar indexação
 Sitemap: https://www.macksun.org/sitemap.xml
-
-# Regras específicas para Googlebot (opcional)
-User-agent: Googlebot
-Allow: /
-
-# Regras específicas para Bingbot (opcional)
-User-agent: Bingbot
-Allow: /

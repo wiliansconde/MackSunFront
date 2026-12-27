@@ -1,0 +1,37 @@
+/* A entrada de todas as paginas. O data-page do body diz qual modulo monta o conteudo do main. */
+import { nestIndex, renderFrame, isAdminPage, refreshPending, showBackLink } from './core/layout.js';
+import { query } from './core/routes.js';
+import { pendingNotice, role, startWatching } from './core/session.js';
+import { card, failed, heading, text, toast } from './core/ui.js';
+
+const { page, module } = document.body.dataset;
+
+async function open() {
+    if (!startWatching()) return;
+    renderFrame(page);
+    const main = document.querySelector('main');
+    const message = page !== 'login' && pendingNotice()?.message;
+    if (message) toast(message);
+    if (isAdminPage(page)) {
+        if (role() !== 'ADMINISTRATOR') {
+            main.replaceChildren(card('small', heading('Administration'), text('Only people with the Administrator profile can open this page.')));
+            return;
+        }
+        refreshPending().catch(console.error);
+    }
+    const wanted = query();
+    if (module) {
+        try {
+            const { default: render } = await import(`./pages/${module}.js`);
+            const content = await render(wanted);
+            if (content) main.replaceChildren(...[].concat(content));
+        } catch (error) {
+            console.error(error);
+            main.replaceChildren(card('small', failed(error)));
+        }
+    }
+    showBackLink(wanted);
+    nestIndex();
+}
+
+open();

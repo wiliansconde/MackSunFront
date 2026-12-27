@@ -1,0 +1,12 @@
+{
+  "routes": [
+    { "route": "/wiki", "redirect": "/pages/wiki/index.html", "statusCode": 301 }
+  ],
+  "globalHeaders": {
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff"
+  },
+  "responseOverrides": {
+    "404": { "rewrite": "/404.html" }
+  }
+}

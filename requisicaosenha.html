@@ -1,51 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <link rel="stylesheet" href="/css/global.css">
-    <link rel="stylesheet" href="/css/header.css">
-    <link rel="stylesheet" href="/css/requisicaosenha.css">
-    <link rel="stylesheet" href="/css/login.css">
-
-    <link rel="icon" href="/assets/img/favicon-32x32.png" type="image/x-icon">
-
-    <script src="./js/const.js" defer></script>
-    <script src="/js/login.js" defer></script>
-    <script src="./js/headerfooter.js" defer></script>
-
-    <title>MackSun</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create a new password | MackSun</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/assets/img/favicon-32x32.png">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script src="/js/const.js" defer></script>
+    <script type="module" src="/js/app.js"></script>
 </head>
-
-<!-- não esta sendo utilizada -->
-
-<body>
-    <div id="estruturaLogin"></div>
-    <div id="header"></div>
-
-    <main class="requisicao-senha">
-        <div class="requisicao-senha_container">
-            <h1 class="titulo_padrao">Enter your new password</h1>
-            <form class="requisicao-senha_formulario">
-                <div class="requisicao-senha-label">
-                    <label for="password">Password:</label>
-                    <input type="password" id="new-password" name="new-password">
-                </div>
-                <div class="requisicao-senha-label">
-                    <label for="password">Confirm <br> password:</label>
-                    <input type="password" id="confirm_password" name="confirm_password">
-                </div>
-            </form>
-
-            <button class="formulario_bnt" type="submit">Confirm</button>
-        </div>
+<body data-page="new-password" data-module="new-password">
+    <main class="page">
+        <section class="card"><p class="hint">Loading...</p></section>
+        <noscript><section class="card"><p>MackSun needs JavaScript to show this page.</p></section></noscript>
     </main>
-
-
-    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 </body>
-
 </html>

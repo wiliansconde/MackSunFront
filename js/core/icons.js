@@ -1,0 +1,19 @@
+/* Os desenhos do menu das areas, um por pagina. */
+export const AREA_ICONS = {
+    administration: "<path d='M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1' /><path d='M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1' /><path d='M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1' /><path d='M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1' />",
+    users: "<path d='M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0' /><path d='M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2' />",
+    "access-requests": "<path d='M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0' /><path d='M16 19h6' /><path d='M19 16v6' /><path d='M6 21v-2a4 4 0 0 1 4 -4h4' />",
+    "profile-upgrades": "<path d='M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0' /><path d='M6 21v-2a4 4 0 0 1 4 -4h4' /><path d='M19 22v-6' /><path d='M22 19l-3 -3l-3 3' />",
+    "admin-instruments": "<path d='M6 21l6 -5l6 5' /><path d='M12 13v8' /><path d='M3.294 13.678l.166 .281c.52 .88 1.624 1.265 2.605 .91l14.242 -5.165a1.023 1.023 0 0 0 .565 -1.456l-2.62 -4.705a1.087 1.087 0 0 0 -1.447 -.42l-.056 .032l-12.694 7.618c-1.02 .613 -1.357 1.897 -.76 2.905l-.001 0' /><path d='M14 5l3 5.5' />",
+    "admin-flares": "<path d='M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11' />",
+    "admin-maps": "<path d='M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0' /><path d='M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7' />",
+    "admin-codes": "<path d='M7 8l-4 4l4 4' /><path d='M17 8l4 4l-4 4' /><path d='M14 4l-4 16' />",
+    processing: "<path d='M12 7v5l3 3' /><path d='M13 20.94a9 9 0 1 0 -4.087 -.49' /><path d='M4 21h5v-5' />",
+    "how-to-download": "<path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2' /><path d='M7 11l5 5l5 -5' /><path d='M12 4l0 12' />",
+    columns: "<path d='M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14' /><path d='M3 10h18' /><path d='M10 3v18' />",
+    "code-examples": "<path d='M7 8l-4 4l4 4' /><path d='M17 8l4 4l-4 4' /><path d='M14 4l-4 16' />",
+    "poemas-dataset": "<path d='M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0' /><path d='M4 6v6a8 3 0 0 0 16 0v-6' /><path d='M4 12v6a8 3 0 0 0 16 0v-6' />",
+    "my-profile": "<path d='M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0' /><path d='M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2' />",
+    "change-password": "<path d='M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6' /><path d='M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0' /><path d='M8 11v-4a4 4 0 1 1 8 0v4' />",
+    "request-upgrade": "<path d='M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0' /><path d='M6 21v-2a4 4 0 0 1 4 -4h4' /><path d='M19 22v-6' /><path d='M22 19l-3 -3l-3 3' />"
+};

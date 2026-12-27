@@ -1,386 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>MackSun | Solar Data and Astronomical Time Series Portal</title>
-
-    <link rel="stylesheet" href="./css/global.css">
-    <link rel="stylesheet" href="./css/header.css">
-    <link rel="stylesheet" href="./css/home.css">
-    <link rel="stylesheet" href="./css/titles.css">
-    <link rel="stylesheet" href="./css/footer.css">
-    <link rel="stylesheet" href="./css/login.css">
-    <link rel="stylesheet" href="./css/alerts.css">
-    <link rel="stylesheet" href="./css/table.css">
-    <link rel="stylesheet" href="./css/filter.css">
-    <link rel="stylesheet" href="./css/buttons.css">
-
-    <script src="./js/const.js" defer></script>
-    <script type="module" src="/js/loaders.js"></script>
-    <script type="module" src="/js/login.js" defer></script>
-    <script type="module" src="./js/menuhamburger.js"></script>
-    <script src="./js/pagina-flares.js" defer></script>
-    <script type="module" src="js/headerfooter.js"></script>
-
-    <style>
-        .available-instruments {
-            --instrument-image-height: 220px;
-            --instrument-image-overlap: 70px;
-            --title-image-gap: 32px;
-
-            max-width: 1050px;
-            margin: 40px auto;
-            padding: 0 16px;
-        }
-
-        .available-instruments .titulo_padrao {
-            margin-bottom: 0;
-            position: relative;
-            z-index: 5;
-        }
-
-        .instrument-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 40px;
-            align-items: stretch;
-            padding-top: calc(var(--instrument-image-overlap) + var(--title-image-gap));
-        }
-
-        .instrument-card {
-            position: relative;
-            background: #ffffff;
-            color: #333333;
-            border-radius: 24px;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
-            padding: calc(var(--instrument-image-height) - var(--instrument-image-overlap) + 28px) 28px 28px 28px;
-            display: flex;
-            flex-direction: column;
-            overflow: visible;
-        }
-
-        .instrument-image-wrapper {
-            position: absolute;
-            top: calc(var(--instrument-image-overlap) * -1);
-            left: 50%;
-            transform: translateX(-50%);
-            width: auto;
-            height: var(--instrument-image-height);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: transparent;
-            border: 3px solid #ffffff;
-            border-radius: 18px;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
-            overflow: hidden;
-            z-index: 2;
-        }
-
-        .instrument-image-wrapper img {
-            width: auto;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-        }
-
-        .instrument-body {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-        }
-
-        .instrument-body h2 {
-            margin: 18px 0 12px 0; 
-            color: #001b2b;
-            font-size: 26px;       
-            font-weight: 700;
-            letter-spacing: 0.4px; 
-        }
-
-        .instrument-body p {
-            margin: 0 0 16px 0;
-            color: #333333;
-            line-height: 1.6;
-            font-size: 15px;
-        }
-
-        .instrument-details {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin: 16px 0 26px 0;
-            font-size: 14px;
-            line-height: 1.45;
-        }
-
-        .detail-row {
-            display: grid;
-            grid-template-columns: 150px 1fr;
-            gap: 10px;
-            align-items: start;
-        }
-
-        .detail-row strong {
-            color: #001b2b;
-            font-weight: 700;
-        }
-
-        .detail-row span {
-            color: #333333;
-        }
-
-        .instrument-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            margin-top: auto;
-        }
-
-        .instrument-actions .btnRed {
-            align-self: flex-end;
-            min-width: 150px;
-            padding: 12px 20px;
-            text-align: center;
-            display: inline-block;
-            color: #ffffff;
-        }
-
-        .instrument-links-row {
-            display: flex;
-            justify-content: flex-end;
-            gap: 18px;
-            flex-wrap: nowrap;
-            white-space: nowrap;
-        }
-
-        .instrument-link {
-            color: #001b2b;
-            text-decoration: underline;
-            font-weight: 500;
-            font-size: 14px;
-            text-align: right;
-        }
-
-        @media (max-width: 768px) {
-            .available-instruments {
-                --instrument-image-height: 180px;
-                --instrument-image-overlap: 55px;
-                --title-image-gap: 28px;
-            }
-
-            .instrument-grid {
-                grid-template-columns: 1fr;
-                gap: 80px;
-            }
-
-            .detail-row {
-                grid-template-columns: 1fr;
-                gap: 4px;
-            }
-
-            .instrument-actions .btnRed {
-                width: 100%;
-                align-self: stretch;
-            }
-
-            .instrument-links-row {
-                flex-direction: column;
-                align-items: center;
-                gap: 10px;
-                white-space: normal;
-            }
-
-            .instrument-link {
-                text-align: center;
-            }
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MackSun | Solar Data Portal</title>
+    <meta name="description" content="Solar data for research: observations from solar telescopes in South America, a solar flare catalog and downloads in FITS and CSV.">
+    <link rel="canonical" href="https://www.macksun.org/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MackSun">
+    <meta property="og:title" content="MackSun | Solar Data Portal">
+    <meta property="og:description" content="Solar data for research: observations from solar telescopes in South America, a solar flare catalog and downloads in FITS and CSV.">
+    <meta property="og:url" content="https://www.macksun.org/">
+    <meta property="og:image" content="https://www.macksun.org/assets/img/solar-data-macksun.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/assets/img/favicon-32x32.png">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "MackSun",
+      "alternateName": "MackSun Solar Data Portal",
+      "url": "https://www.macksun.org/",
+      "publisher": {
+        "@type": "Organization",
+        "name": "CRAAM, Universidade Presbiteriana Mackenzie",
+        "url": "https://www.mackenzie.br/craam"
+      }
+    },
+    {
+      "@type": "DataCatalog",
+      "@id": "https://www.macksun.org/#catalog",
+      "name": "MackSun Solar Data Portal",
+      "url": "https://www.macksun.org/",
+      "description": "Portal of solar observations from ground-based telescopes, with time series, a solar flare catalog and downloads in FITS and CSV.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "CRAAM, Universidade Presbiteriana Mackenzie",
+        "url": "https://www.mackenzie.br/craam"
+      }
+    }
+  ]
+}
+    </script>
+    <script src="/js/const.js" defer></script>
+    <script type="module" src="/js/app.js"></script>
 </head>
-
-<body>
-
-    <div id="estruturaLogin"></div>
-    <div id="header"></div>
-
-    <div class="tituloPrincipalComImg">
-        <img class="fotoSol" src="/assets/img/solar-data-macksun.webp" alt="Solar activity image">
-        <div>
-            <h1 class="titulo_banner">Solar Data Portal</h1>
-            <h1 class="titulo2_banner">MackSun</h1>
-        </div>
-    </div>
-
-    <main>
-
-        <section class="available-instruments">
-            <h1 class="titulo_padrao">Available Instruments</h1>
-
-            <div class="instrument-grid">
-
-                <article class="instrument-card">
-                    <div class="instrument-image-wrapper">
-                        <img src="./assets/img/poemas-solar-radio-telescope.webp"
-                             alt="POEMAS solar radio telescope used for solar data acquisition and solar flare observation">
-                    </div>
-
-                    <div class="instrument-body">
-                        <h2>POEMAS</h2>
-
-                        <p>
-                           POEMAS covers a critical frequency range between microwave and submillimeter observations, enabling the estimation of key physical parameters of solar flares.
-                           <br>This includes insights into magnetic fields, electron populations, and energy release processes.
-                        </p>
-
-                        <div class="instrument-details">
-                            <div class="detail-row">
-                                <strong>Frequencies:</strong>
-                                <span>45 / 90 GHz</span>
-                            </div>
-
-                            <div class="detail-row">
-                                <strong>Type:</strong>
-                                <span>Solar radio time series (millimeter range)</span>
-                            </div>
-
-                            <div class="detail-row">
-                                <strong>Resolution:</strong>
-                                <span>10ms</span>
-                            </div>
-
-                            <div class="detail-row detail-row-block">
-                                <strong>Available periods:</strong>
-                                <span>
-                                    2011 (Nov–Dec);<br>
-                                    2012 and 2013 (Jan–Dec);<br>
-                                    2019 (Jun–Jul, Sep–Dec);<br>
-                                    2020 (Jan–Mar, Sep–Nov);<br>
-                                    2024 (Apr–Nov)
-                                </span>
-                            </div>
-
-                            <div class="detail-row detail-row-block">
-                                <strong>Note:</strong>
-                                <span>Data coverage is not continuous due to instrument maintenance and operational downtime.</span>
-                            </div>
-
-                            <div class="detail-row">
-                                <strong>Location:</strong>
-                                <span>CASLEO, Argentina</span>
-                            </div>
-                        </div>
-
-                        <div class="instrument-actions">
-                            <a class="btnRed" href="./download-data.html?instrument=POEMAS">Download Data</a>
-
-                            <div class="instrument-links-row">
-                                <a class="instrument-link" href="./pages/wiki/telescopios.html#poemas">About POEMAS</a>
-                                <a class="instrument-link" href="./pages/wiki/arquivos-telescopios.html">Data dictionary</a>
-                                <a class="instrument-link" href="./pages/wiki/index.html">Code examples</a>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="instrument-card">
-                    <div class="instrument-image-wrapper">
-                        <img src="./assets/img/sst-solar-submillimeter-telescope.webp"
-                             alt="SST solar submillimeter telescope used for high frequency solar data and solar flare monitoring">
-                    </div>
-
-                    <div class="instrument-body">
-                        <h2>SST</h2>
-
-                        <p>
-                            SST enables observations in the submillimeter range, a key spectral region for studying high-energy solar emission processes.
-                            <br>This allows investigation of non-thermal components and deeper understanding of energy release during solar flares.
-                        </p>
-
-                        <div class="instrument-details">
-                            <div class="detail-row">
-                                <strong>Frequencies:</strong>
-                                <span>212 / 405 GHz</span>
-                            </div>
-
-                            <div class="detail-row">
-                                <strong>Type:</strong>
-                                <span>Solar radio time series (submillimeter range)</span>
-                            </div>
-
-                            <div class="detail-row">
-                                <strong>Resolution:</strong>
-                                <span>5ms, 40ms and 1s products</span>
-                            </div>
-
-                            <div class="detail-row detail-row-block">
-                                <strong>Available periods:</strong>
-                                <span>N/A</span>
-                            </div>
-
-                            <div class="detail-row detail-row-block">
-                                <strong>Note:</strong>
-                                <span>SST data is currently being processed and is expected to be available in the coming months.</span>
-                            </div>
-
-                            <div class="detail-row">
-                                <strong>Location:</strong>
-                                <span>CASLEO, Argentina</span>
-                            </div>
-                        </div>
-
-                        <div class="instrument-actions">
-                            <a class="btnRed" href="./download-data.html?instrument=SST">Download Data</a>
-
-                            <div class="instrument-links-row">
-                                <a class="instrument-link" href="./pages/wiki/telescopios.html#sst">About SST</a>
-                                <a class="instrument-link" href="./pages/wiki/arquivos-telescopios.html">Data dictionary</a>
-                                <a class="instrument-link" href="./pages/wiki/index.html">Code examples</a>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-
+<body data-page="home" data-module="home">
+    <main class="page inicio">
+        <section class="faixa_inicial">
+            <div class="faixa_dentro">
+                <div>
+                    <h1>MackSun<span>Solar Data Portal</span></h1>
+                    <p>A portal of solar data for research: observations from different telescopes and a solar flare catalog, ready to download in FITS and CSV.</p>
+                    <a class="btn btn-primary" href="/download-data.html">Download data</a>
+                </div>
+                <img src="/assets/img/solar-data-macksun.webp" alt="The Sun in ultraviolet light">
             </div>
         </section>
-
-        <section class="home-grid">
-            <div class="solarFlares">
-                <section class="formulario-card_medio">
-                    <h1 class="titulo_padrao">Solar Flares</h1>
-
-                    <div class="access-table-wrapper">
-                        <table class="access-table">
-                            <thead>
-                                <tr>
-                                    <th>Event date and time (UTC)</th>
-                                    <th>Flare Classification</th>
-                                    <th>Telescopes</th>
-                                    <th>Description</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbody_main_flares"></tbody>
-                        </table>
-                    </div>
-
-                    <div class="btn-saiba-mais-wrapper">
-                        <button class="btnRed" onclick="window.location.href='exibir-flare.html'">
-                            View More
-                        </button>
-                    </div>
-                </section>
-            </div>
+        <section class="inicio_secao">
+            <h2 class="title">Instruments</h2>
+            <div id="home_instruments"><p class="hint">Loading...</p></div>
         </section>
-
+        <section class="inicio_secao">
+            <div class="page-head"><h2 class="title">Solar flare catalog</h2><a class="push-right" href="/exibir-flare.html">See all flares</a></div>
+            <div id="home_flares"><p class="hint">Loading...</p></div>
+        </section>
     </main>
-
-    <div id="footer"></div>
-
-    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons/ionicons.js"></script>
-
 </body>
 </html>

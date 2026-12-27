@@ -1,0 +1,77 @@
+/* 1. Valores do portal. Cor, medida ou fonte se troca aqui, e vale em todas as paginas. */
+:root {
+    /* Marca */
+    --brand: #cc141d;
+    --header: #000;
+    --footer: #000;
+    --photo: #000;
+
+    /* Acao principal, uma por area da pagina */
+    --primary: #c34c59;
+    --primary-hover: #b41c2c;
+
+    /* O que se clica: botoes comuns, links e escolhas */
+    --accent: #00547f;
+    --accent-hover: #003f60;
+    --accent-soft: #e1ecf2;
+    --accent-soft-hover: #cbdee8;
+    --accent-pale: #f1f6f9;
+
+    /* Situacoes */
+    --danger: #a3141c;
+    --danger-hover: #7e141f;
+    --danger-line: #d9a4a7;
+    --danger-soft: #fdf0f0;
+    --ok: #157a2c;
+    --ok-text: #14532d;
+    --ok-soft: #e6f4ea;
+    --wait: #b98900;
+    --wait-text: #5a4100;
+    --wait-soft: #fff8e1;
+    --wait-strong: #fbe7a1;
+    --wait-line: #e0b020;
+
+    /* Texto, linhas e fundos */
+    --text: #10212c;
+    --text-soft: #555;
+    --line: #d5dbe0;
+    --line-strong: #6f8896;
+    --on-dark: #fff;
+    --on-dark-soft: #b5b5b5;
+    --disabled: #6b7780;
+    --disabled-soft: #f5f6f7;
+    --surface: #fff;
+    --surface-hover: #dde5ea;
+    --surface-soft: #eef2f5;
+    --table-head: #e9ecee;
+
+    /* Dias com dado */
+    --days-none: #f4f6f8;
+    --days-few: #dcebf5;
+    --days-some: #a9cde4;
+    --days-many: #256d99;
+    --days-text: #0b3a55;
+
+    /* Fontes */
+    --font: Arial, Helvetica, sans-serif;
+    --font-code: Consolas, Menlo, monospace;
+    --size-small: .875rem;
+    --size-smaller: .8125rem;
+    --size-body: .9875rem;
+
+    /* Medidas */
+    --radius: .6rem;
+    --radius-small: .4rem;
+    --radius-pill: 2rem;
+    --button-height: 2.5rem;
+    --button-height-small: 2.2rem;
+    --button-height-large: 2.9rem;
+    --field-height: 2.75rem;
+    --page-width: 77.5rem;
+    --text-width: 44rem;
+    --header-width: 1180px;
+    --area-nav-width: 14.5rem;
+    --help-width: 26rem;
+    --shadow: 0 .125rem .5rem rgba(0, 0, 0, .12);
+    --shadow-float: 0 .5rem 1.5rem rgba(0, 0, 0, .22);
+}

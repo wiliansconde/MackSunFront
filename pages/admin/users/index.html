@@ -1,208 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User management</title>
-
-    <link rel="icon" href="/assets/img/favicon-32x32.png" type="image/x-icon">
-    <link rel="stylesheet" href="../../../css/global.css">
-    <link rel="stylesheet" href="../../../css/formulario.css">
-    <link rel="stylesheet" href="../../../css/titles.css">
-    <link rel="stylesheet" href="../../../css/usermanagement.css">
-    <link rel="stylesheet" href="../../../css/alerts.css">
-    <link rel="stylesheet" href="../../../css/header.css">
-    <link rel="stylesheet" href="../../../css/table.css">
-    <link rel="stylesheet" href="../../../css/buttons.css">
-    <link rel="stylesheet" href="../../../css/filter.css">
-
-    <script src="../../../js/const.js" defer></script>
-    <script type="module" src="../../../js/headerfooter.js" defer></script>
-    <script src="../../../js/headerlogado.js"></script>
-    <script src="../../../js/usermanagement.js" defer></script>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Users | MackSun</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/assets/img/favicon-32x32.png">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script src="/js/const.js" defer></script>
+    <script type="module" src="/js/app.js"></script>
 </head>
-
-<body>
-
-    <div id="header"></div>
-
-    <main class="container_padrao">
-        <section class="formulario-card_medio">
-            <h1 class="titulo_padrao">User Management</h1>
-
-            <div class="barra_superior">
-                <div class="linha-filtros-superior">
-                    <input type="text" id="filtroPorNome" placeholder="Filter Name">
-
-                    <select id="filtroPerfil" class="filtroDiversos">
-                        <option value="">Profile</option>
-                        <option value="ADMINISTRATOR">Administrator</option>
-                        <option value="CRAAM_RESEARCHER">Craam Researcher</option>
-                        <option value="SOLAR_PHYSICIST">Solar Physicist</option>
-                    </select>
-
-                    <div class="botoes-filtros-superior">
-                        <button id="btn_limpar" class="btnGray_table">Clear Filters</button>
-                        <button id="btn_adicionar" class="btnGray_table">Create User</button>
-                    </div>
-                </div>
-
-                <div class="linha-filtros-inferior">
-                    <input type="text" id="filtroPorEmail" placeholder="Filter Email">
-
-                    <select id="filtroStatus" class="filtroDiversos">
-                        <option value="">Status</option>
-                        <option value="ativo">Active</option>
-                        <option value="deletado">Deleted</option>
-                    </select>
-
-                    <div class="btn-criar-wrapper">
-                        <button class="btnRed btnSizeHeightLimited btnRedFilter" id="btn_buscar">Search</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="access-table-wrapper">
-                <table class="access-table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Profile</th>
-                            <th>Status</th>
-                            <th>Updated By</th>                           
-                            <th>Updated At</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
-            <div class="paginacao-container" id="paginacao_container"></div>
-        </section>
-
-        <div id="modalAdicionarUsuario" class="modal esconder">
-            <div class="modal-content">
-                <h2 class="titulo_padrao sublinhado_register">Register New User</h2>
-
-                <form id="formAdicionarUsuario">
-                    <label for="nomeNovoUsuario">Full Name: <span>*</span>
-                    </label>
-                    <input type="text" id="nomeNovoUsuario">
-
-                    <label for="emailNovoUsuario">E-mail: <span>*</span></label>
-                    <input type="email" id="emailNovoUsuario">
-
-                    <label>Profile: <span>*</span></label>
-                    <div class="radio-grupo">
-                        <label>
-                            <input type="radio" name="perfilNovoUsuario" value="ADMINISTRATOR">
-                            Administrator
-                        </label>
-                        <label>
-                            <input type="radio" name="perfilNovoUsuario" value="CRAAM_RESEARCHER">
-                            Craam Researcher
-                        </label>
-                        <label>
-                            <input type="radio" name="perfilNovoUsuario" value="SOLAR_PHYSICIST">
-                            Solar Physicist
-                        </label>
-                    </div>
-
-                    <div class="mensagem">
-                        <p class="valid_message_error" id="adicionado_sucesso">User has been successfully added.</p>
-                        <p class="invalid_message_error" id="erro_geral">Error adding user.</p>
-                    </div>
-
-                    <div class="botoes-modal">
-                        <button type="submit" class="btnGreen">Register</button>
-                        <button type="button" id="cancelarModal" class="
-                        btnRed">Cancel</button>
-                    </div>
-                </form>
-            </div>
-
-            <div id="mensagem-container-externa" class="mensagem-container-externa">
-                <p id="mensagem-sucesso-deletar" class="valid_message_error">User deleted successfully!</p>
-                <p id="mensagem-erro-deletar" class="invalid_message_error">Error deleting user.</p>
-            </div>
-        </div>
-
-        <div id="modalEditarUsuario" class="modal esconder">
-            <div class="modal-content">
-                <h2 class="titulo_padrao sublinhado_edit">Edit User</h2>
-
-                <form id="formEditarUsuario">
-                    <label for="nomeEditarUsuario">Full Name: <span>*</span></label>
-                    <input type="text" id="nomeEditarUsuario">
-
-                    <label for="emailEditarUsuario">E-mail:</label>
-                    <input type="email" id="emailEditarUsuario" class="campo-inativo" readonly>
-
-                    <label>Profile <span>*</span></label>
-                    <div class="radio-grupo">
-                        <label>
-                            <input type="radio" name="perfilEditarUsuario" value="ADMINISTRATOR">Administrator
-                        </label>
-                        <label>
-                            <input type="radio" name="perfilEditarUsuario" value="CRAAM_RESEARCHER">Craam Researcher
-                        </label>
-                        <label>
-                            <input type="radio" name="perfilEditarUsuario" value="SOLAR_PHYSICIST">Solar Physicist
-                        </label>
-                    </div>
-                    <p id="mensagem-sucesso-edicao" class="valid_message_error esconder">User updated successfully.</p>
-                    <p id="mensagem-erro-edicao" class="invalid_message_error esconder">Failed to update user.</p>
-
-                    <div class="botoes-modal">
-                        <button type="submit" class="btnGreen">Save</button>
-                        <button type="button" id="cancelarEdicao" class="btnRed">Cancel</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <div id="modal_atualizar_senha" class="modal esconder">
-            <div class="modal-content">
-                <h2 class="titulo_padrao sublinhado_reset-senha sublinhado_edit">Reset Password</h2>
-
-                <form id="form_atualizar_senha">
-                    <label for="atualizar_senha">New Password: <span>*</span></label>
-                    <input type="password" id="atualizar_senha">
-
-                    <label for="confirm_email">E-mail:</label>
-                    <input type="email" id="confirm_email" readonly class="campo-inativo">
-
-                    <p id="mensagem-sucesso-atualizar-senha" class="valid_message_error esconder">Password updated
-                        successfully.</p>
-                    <p id="mensagem-erro-atualizar-senha" class="invalid_message_error esconder">Failed to update
-                        password.</p>
-
-                    <div class="botoes-modal">
-                        <button type="submit" class="btnGreen">Save</button>
-                        <button type="button" id="cancelar_atualizacao_senha" class="btnRed">Cancel</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <div id="modal_excluir" class="modal esconder">
-            <div class="modal-content">
-                <p class="message-spacing">
-                    Are you sure you want to delete the user <span id="info_usuario_excluir"></span>? This action cannot
-                    be undone.
-                </p>
-                <p id="mensagem-sucesso-excluir" class="valid_message_error message-sucesso-spacing"></p>
-                <p id="mensagem-erro-excluir" class="invalid_message_error"></p>
-                <div class="botoes-modal">
-                    <button type="button" class="btnRed" id="confirmar_exclusao_usuario">Yes, Delete</button>
-                    <button type="button" class="btnGray" id="cancelar_exclusao">Cancel</button>
-                </div>
-            </div>
-        </div>
+<body data-page="users" data-module="admin/users">
+    <main class="page">
+        <section class="card"><p class="hint">Loading...</p></section>
+        <noscript><section class="card"><p>MackSun needs JavaScript to show this page.</p></section></noscript>
     </main>
 </body>
-
 </html>

@@ -1,142 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <link rel="stylesheet" href="./css/formulario.css">
-    <link rel="stylesheet" href="./css/titles.css">
-    <link rel="stylesheet" href="./css/contact-and-support.css">
-    <link rel="icon" href="/assets/img/favicon-32x32.png" type="image/x-icon" />
-    <link rel="stylesheet" href="/css/login.css">
-
-    <script src="./js/const.js" defer></script>
-    <script type="module" src="/js/login.js" defer></script>
-    <script type="module" src="js/headerfooter.js" defer></script>
-
-    <title>Contact and Support</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contact and Support | MackSun</title>
+    <meta name="description" content="How to create an account, request another profile, reset the password and find help to read the solar data files of MackSun.">
+    <link rel="canonical" href="https://www.macksun.org/contact-and-support.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MackSun">
+    <meta property="og:title" content="Contact and Support | MackSun">
+    <meta property="og:description" content="How to create an account, request another profile, reset the password and find help to read the solar data files of MackSun.">
+    <meta property="og:url" content="https://www.macksun.org/contact-and-support.html">
+    <meta property="og:image" content="https://www.macksun.org/assets/img/solar-data-macksun.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/assets/img/favicon-32x32.png">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script src="/js/const.js" defer></script>
+    <script type="module" src="/js/app.js"></script>
 </head>
-
-<body>
-    <div id="estruturaLogin"></div>
-    <div id="header"></div>
-
-    <main class="container_padrao">
-        <div class="formulario_padrao">
-            <h1 class="titulo_padrao">Contact and Support</h1>
-            <section>
-                <h2 class="titulo-secao margem-topo">Request Access</h2>
-                <p class="info-secao">If you do not yet have access to the portal, fill out the request form with your
-                    name, institutional
-                    email address, desired profile, and justification.</p>
-                <a href="./register.html" title="Request Access">Click here to request access</a>
-            </section>
-
-            <section>
-                <h2 class="titulo-secao">Profile Upgrade</h2>
-                <p class="info-secao">To unlock new time resolutions or advanced features, use the upgrade option
-                    available in the interface after logging in.
-                    If you do not yet have an account, the first step is to register on the portal and request the
-                    appropriate profile. The available profiles are: </p>
-                <ul>
-                    <li>CRAAM Researcher </li>
-                    <li> Solar Physicist</li>
-                    <li>Administrator</li>
-                </ul>
-
-                <a href="./pages/request-upgrade/index.html" title="Profile Upgrade">Click here to request a profile
-                    upgrade</a>
-            </section>
-
-            <section>
-                <h2 class="titulo-secao">Forgot My Password</h2>
-                <p class="info-secao">If you've forgotten your password, you can safely reset it:
-                </p>
-                <a href="./esquecisenha.html" title="Forgot My Password">Click here to reset your password</a>
-            </section>
-
-            <section>
-                <h2 class="titulo-secao">Questions About How to Read or View Data</h2>
-                <p class="info-secao">
-                    If you need help opening files (CSV, FITS), or want examples
-                    of how to process data in Python, visit our Wiki with tutorials and best practices:</p>
-                <a href="./pages/wiki/como-exportar.html" title="Wiki How to Expost Data">Click here to access the
-                    Wiki</a>
-            </section>
-
-            <section>
-                <h2 class="titulo-secao">Technical Support</h2>
-                <p class="info-secao">
-                    If you encounter technical issues with the portal, such as failures when exporting files
-                    or unexpected error messages, please contact:</p>
-                <p><strong><a href="mailto:xxxxx@xxxx.com.br"
-                            title="E-mail Technical Support">xxxxx@xxxx.com.br</a></strong></p>
-                <h3>Use this channel to:
-                </h3>
-                <ul>
-                    <li>Technical errors or interface failures</li>
-                    <li>Problems downloading or opening exported files</li>
-                    <li>Cases not resolved by Wiki or interface</li>
+<body data-page="contact">
+    <main class="page">
+        <section class="card card-medium">
+            <div class="page-head">
+                <h1 class="title">Contact and Support</h1>
+            </div>
+            <section class="part">
+                <h2>Talk to us</h2>
+                <p>Write to <strong>xxxxx@xxxx.com.br</strong>. To help you faster, tell us:</p>
+                <ul class="list">
+                    <li>The instrument, the resolution and the period.</li>
+                    <li>What you were trying to do, and what happened.</li>
+                    <li>For a different data structure, raw files or extra metadata: what you need and what it is for.</li>
                 </ul>
             </section>
-
-            <section>
-                <h2 class="titulo-secao">General or Administrative Questions</h2>
-                <p class="info-secao">
-                    For institutional questions, profile updates, or suggestions for
-                    improvement:</p>
-                <p><strong><a href="mailto:xxxxx@xxxx.com.br"
-                            title="E-mail General or Administrative Questions">xxxxx@xxxx.com.br</a></strong></p>
-
-                <h3>Use this channel to:</h3>
-                <ul>
-                    <li>Request institutional support</li>
-                    <li>Correct profile information</li>
-                    <li>Send feedback and suggestions</li>
-                </ul>
+            <section class="part">
+                <h2>You may solve it now</h2>
+                <div class="atalhos">
+                    <a href="/register.html"><strong>Create an account</strong><span>To open higher resolutions.</span></a>
+                    <a href="/pages/request-upgrade/index.html"><strong>Ask for another profile</strong><span>If you already have an account.</span></a>
+                    <a href="/esquecisenha.html"><strong>I forgot my password</strong><span>Receive a link by e-mail.</span></a>
+                    <a href="/pages/wiki/como-exportar.html"><strong>How to download</strong><span>The whole sequence, with examples.</span></a>
+                    <a href="/pages/wiki/index.html"><strong>Code examples</strong><span>Python to open and plot the files.</span></a>
+                </div>
             </section>
-
-            <section>
-                <h2 class="titulo-secao">Social Networks and Official Channels</h2>
-                <p class="info-secao">Follow updates, new features and events related to the portal:
-                </p>
-                <ul class="social-icons">
-                    <li>
-                        <a href="https://twitter.com/craam_mack" target="_blank"
-                            aria-label="Twitter / X do CRAAM Mackenzie" rel="noopener noreferrer">
-                            <img src="./assets/img/icons-twitter-x.svg" alt="Twitter/X"
-                                title="Twitter / X: @craam_mack">
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://www.linkedin.com/company/craam-mackenzie" target="_blank"
-                            aria-label="LinkedIn: CRAAM Mackenzie" rel="noopener noreferrer">
-                            <img src="./assets/img/icons-linkedin.svg" alt="Linkedin" title="LinkedIn: CRAAM Mackenzie">
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://www.instagram.com/craam.mackenzie" target="_blank"
-                            aria-label="Instagram: @craam.mackenzie" rel="noopener noreferrer">
-                            <img src="./assets/img/icons-instagram.svg" alt="Instagram"
-                                title="Instagram: @craam.mackenzie">
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://www.mackenzie.br/craam" target="_blank"
-                            aria-label="CRAAM - Centro de Rádio Astronomia e Astrofísica" rel="noopener noreferrer">
-                            <img src="./assets/img/icons-mackenzie.svg" alt="Mackenzie"
-                                title="CRAAM - Centro de Rádio Astronomia e Astrofísica">
-                        </a>
-                    </li>
-                </ul>
-            </section>
-        </div>
+        </section>
     </main>
-
-    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 </body>
-
 </html>
