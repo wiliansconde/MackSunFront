@@ -4,7 +4,8 @@
  */
 import { urlOf } from './routes.js';
 
-const PRIVATE_PAGE = /^\/pages\/(?!wiki)/;
+/** As paginas de conta e de administracao. A "Page not found" aparece em qualquer endereco e nao pede login. */
+const needsLogin = () => /^\/pages\/(?!wiki)/.test(window.location.pathname) && document.body.dataset.page !== 'not-found';
 const STORED = ['userData', 'token', 'name', 'email', 'perfilUsuario', 'lembrarSenha', 'salvarEmail', 'salvarSenha'];
 const EXPIRED = 'Your session has expired. Please log in again.';
 const MAX_TIMEOUT = 2 ** 31 - 1;
@@ -51,7 +52,7 @@ export function logOut() {
 /** Pagina que exige conta vai para o login e volta depois dele. As outras recarregam como visitante. */
 export function endSession(message = EXPIRED) {
     clear();
-    if (PRIVATE_PAGE.test(window.location.pathname)) {
+    if (needsLogin()) {
         askLogin(message);
         window.location.replace(urlOf('login'));
         return;
@@ -94,7 +95,7 @@ export function startWatching() {
         endSession();
         return false;
     }
-    if (!token() && PRIVATE_PAGE.test(window.location.pathname)) {
+    if (!token() && needsLogin()) {
         endSession('Please log in to open this page.');
         return false;
     }

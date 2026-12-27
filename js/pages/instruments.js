@@ -1,11 +1,11 @@
 import { loadInstruments } from '../core/api.js';
 import { calendarOf } from '../core/calendar.js';
-import { instrumentAbout } from '../core/instrument-views.js';
+import { instrumentAbout, instrumentCitation } from '../core/instrument-views.js';
 import { hasPage, withQuery } from '../core/routes.js';
-import { byId, card, copyText, heading, link, linkButton, node, press, text, toast, withIndex } from '../core/ui.js';
+import { byId, card, copyText, heading, link, linkButton, node, press, subpart, text, toast, withIndex } from '../core/ui.js';
 
 const INSTRUMENTS_HELP = {
-    title: 'How to read this page', intro: 'Each telescope has the same parts: what it observes, how to use its data, and the days with data.',
+    title: 'How to read this page', intro: 'Each telescope has the same parts: about, how to cite, the days with data, and its files.',
     items: [
         ['How do I read the calendar?', ['Each square is a month, and the number is how many days have data. The darker the square, the more days.', 'Click a month to open Download Data with that period.']],
         ['Native or derived resolutions?', ['Native is what the telescope recorded, sample by sample.', 'Derived is calculated by MackSun from the native data, in smaller files.']],
@@ -38,22 +38,43 @@ function dataset(item) {
     };
 }
 
+const daysOf = instrument => `dias_${instrument}`;
 
+/** Leva ao lugar pedido no link. Os calendarios chegam depois e empurram a pagina: ela volta ao lugar ate a pessoa mexer. */
+function goTo(id) {
+    const watcher = new ResizeObserver(() => byId(id).scrollIntoView());
+    setTimeout(() => watcher.observe(document.querySelector('main')));
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(name => window.addEventListener(name, () => watcher.disconnect(), { once: true, passive: true }));
+}
+
+const columnsOf = instrument => withQuery('columns', { instrument, from: 'instruments' });
+const downloadOf = instrument => withQuery('download-data', { instrument });
+
+/** As mesmas partes para todos os instrumentos. A que nao tem conteudo nao aparece. */
 function section(item) {
     const { instrument, citation, citationUrl, bibtex } = item;
     const dataset = `${instrument.toLowerCase()}-dataset`;
-    return [instrument, node('div', { className: 'actions' }, item.firstDay && linkButton(`Download ${instrument} data`, withQuery('download-data', { instrument })), link('Columns of the files', withQuery('columns', { instrument, from: 'instruments' })),
-        hasPage(dataset) && link('About this dataset', withQuery(dataset, { instrument, from: 'instruments' }))), instrumentAbout(item),
-    ...(citation ? [node('div', { className: 'actions' }, press('Copy citation', () => copyText(`${citation} ${citationUrl || ''}`.trim(), 'Citation copied.')), bibtex && press('Download BibTeX', () => saveFile(`${instrument}.bib`, bibtex)))] : []),
-    node('h3', { textContent: `Days with ${instrument} data` }), calendarOf(instrument)];
+    return [instrument,
+        subpart(`sobre_${instrument}`, 'About', [instrumentAbout(item)]),
+        citation && subpart(`citar_${instrument}`, 'How to cite', [instrumentCitation(item),
+            node('div', { className: 'actions' }, press('Copy citation', () => copyText(`${citation} ${citationUrl || ''}`.trim(), 'Citation copied.')), bibtex && press('Download BibTeX', () => saveFile(`${instrument}.bib`, bibtex)))]),
+        subpart(daysOf(instrument), 'Days with data', [calendarOf(instrument)]),
+        item.firstDay && subpart(`arquivos_${instrument}`, 'Files', [text('Search the data by period, or see what each column of the files means.'),
+            node('div', { className: 'actions' }, linkButton(`Download ${instrument} data`, downloadOf(instrument)), linkButton('Columns of the files', columnsOf(instrument)), hasPage(dataset) && linkButton(`About the ${instrument} dataset`, withQuery(dataset, { instrument, from: 'instruments' })))], false)];
 }
 
-export default async function render({ instrument }) {
+/** No menu, os atalhos que abrem outra pagina. */
+const shortcuts = ({ instrument, firstDay }) => (firstDay ? [link('Columns of the files', columnsOf(instrument), 'is-sub'), link('Download data', downloadOf(instrument), 'is-sub')] : []);
+
+/** part=days leva ao calendario do instrumento. */
+export default async function render({ instrument, part }) {
     const items = await loadInstruments();
     document.head.append(node('script', { type: 'application/ld+json', textContent: JSON.stringify(items.filter(({ firstDay }) => firstDay).map(dataset)) }));
-    // Os calendarios chegam depois e empurram a pagina: o lugar pedido e procurado de novo.
-    const wanted = instrument || decodeURIComponent(window.location.hash.slice(1)).replace(/-days$/, '');
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    const wanted = instrument || hash.replace(/-days$/, '');
+    const days = part === 'days' || hash.endsWith('-days');
     const place = items.findIndex(item => item.instrument.toLowerCase() === wanted.toLowerCase());
-    if (place > 0) [60, 900].forEach(delay => setTimeout(() => byId(`parte_${place}`).scrollIntoView(), delay));
-    return card('', heading('Instruments', { help: INSTRUMENTS_HELP }), text('What each telescope observes, how to use and cite its data, and the days available.', 'intro'), withIndex(items.map(section)));
+    if (days && items.length) goTo(daysOf(items[Math.max(0, place)].instrument));
+    else if (place > 0) goTo(`parte_${place}`);
+    return card('', heading('Instruments', { help: INSTRUMENTS_HELP }), text('What each telescope observes, how to use and cite its data, and the days available.', 'intro'), withIndex(items.map(section), index => shortcuts(items[index])));
 }

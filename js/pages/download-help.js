@@ -1,7 +1,6 @@
 /* A ajuda da busca. A pagina How to download usa a mesma tabela e as mesmas perguntas. */
 import { dataTable, node } from '../core/ui.js';
 
-export const ORIGIN_TEXT = 'Native is the resolution recorded by the telescope. Derived is calculated by MackSun from the native data, in smaller files.';
 const RESOLUTION_GUIDE = [
     ['See how a day or several days looked', '1 s', 'Small files, open to everyone, also in CSV.'],
     ['Study the shape of a flare', '100 ms', 'Shows fast changes with files that are still easy to handle.'],

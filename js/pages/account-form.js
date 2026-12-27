@@ -22,7 +22,16 @@ export const PROFILE_HELP = {
     know: [['Do I need an account?', 'Not for the 1 s data, the solar maps and the metadata. They are open to everyone.'], ['What do I write in the justification?', 'What you study and what you want to do with the data, in one or two sentences. Example: "Master\'s student. I will compare the 2012 flares in 45 GHz and in X-rays."'], ['Who reads my request?', REVIEW], ['Is it paid?', 'No. All data is free.']]
 };
 export const UPGRADE_HELP = { ...PROFILE_HELP, items: PROFILES.map(([, name, opens, who]) => [name, [`What it opens: ${opens}`, `Who it is for: ${who}`]]) };
-export const justification = () => field('Justification', node('textarea', { id: 'justificativa', rows: 4, maxLength: 2000 }), { required: true, hint: 'What you study and what you want to do with the data.' });
+const JUSTIFICATION_SIZE = 2000;
+export function justification() {
+    const left = node('p', { className: 'hint counter' });
+    const count = () => { left.textContent = `${(JUSTIFICATION_SIZE - area.value.length).toLocaleString('en-US')} characters left`; };
+    const area = node('textarea', { id: 'justificativa', rows: 4, maxLength: JUSTIFICATION_SIZE, oninput: count });
+    const box = field('Justification', area, { required: true, hint: 'What you study and what you want to do with the data.' });
+    count();
+    area.after(left);
+    return box;
+}
 export const nextSteps = list => node('div', { className: 'notice' }, node('strong', { textContent: 'What happens next' }), node('ol', {}, ...list.map(item => node('li', { textContent: item }))));
 export const NEXT = ['You receive an e-mail to confirm that the request arrived.', 'An administrator reads it.', 'The answer arrives by e-mail.'];
 /** Troca a pagina pelo resultado. */

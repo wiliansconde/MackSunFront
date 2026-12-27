@@ -4,10 +4,10 @@
  */
 import { call } from '../core/api.js';
 import { FORMATS, SearchResult } from './download-result.js';
-import { DOWNLOAD_HELP, ORIGIN_TEXT } from './download-help.js';
+import { DOWNLOAD_HELP } from './download-help.js';
 import { MAPS, ORIGINS, cadenceText, originOf } from '../core/labels.js';
 import { profileName } from '../core/profiles.js';
-import { withQuery } from '../core/routes.js';
+import { keepInAddress, withQuery } from '../core/routes.js';
 import { refreshHeader } from '../core/layout.js';
 import { endSession, role, updateUser, user } from '../core/session.js';
 import { busy, byId, card, field, heading, inputOf, link, node, part, press, submit, text, validate, withIcon } from '../core/ui.js';
@@ -70,8 +70,10 @@ function instrumentCard({ instrument, frequency, groups }) {
     return node('fieldset', { className: `choice-group ${instrument === choice?.instrument ? 'is-chosen' : ''}` }, node('legend', { textContent: instrument }), text(frequency, 'hint'),
         ...groups.map(({ name, options }) => node('div', { className: 'grupo_opcoes' }, node('p', { className: 'grupo_nome', textContent: name }),
             // A nativa e a derivada ficam em linhas separadas, porque sao dados diferentes.
-            ...['', ...ORIGINS].map(origin => [origin, options.filter(({ label }) => originOf(label) === origin)]).filter(([, list]) => list.length).map(([origin, list]) =>
-                node('div', { className: 'choices' }, origin && node('span', { textContent: origin }), ...list.map(option => optionInput(instrument, name, option)))))));
+            ...['', ...ORIGINS].map(origin => [origin, options.filter(({ label }) => originOf(label) === origin)]).filter(([, list]) => list.length).map(([origin, list]) => {
+                const choices = node('div', { className: 'choices' }, ...list.map(option => optionInput(instrument, name, option)));
+                return origin ? node('div', { className: 'choices-named' }, node('span', { textContent: origin }), choices) : choices;
+            }))));
 }
 
 /** O periodo com dado da opcao escolhida, embaixo das datas e nos limites do calendario. */
@@ -87,11 +89,21 @@ async function showPeriod() {
     const { firstDay, lastDay } = known.get(key);
     const origin = originOf(wanted.label).toLowerCase();
     byId('periodo').replaceChildren(firstDay ? `${optionText(wanted.group, wanted.label)}${origin && ` ${origin}`}: data ${firstDay === lastDay ? `only on ${firstDay}` : `from ${firstDay} to ${lastDay}`}. ` : 'No data available yet.',
-        ...(firstDay ? [link('See the days with data', withQuery('instruments', { instrument: wanted.instrument }))] : []));
+        ...(firstDay ? [link('See the days with data', withQuery('instruments', { instrument: wanted.instrument, part: 'days' }))] : []));
     if (firstDay) ['inicio', 'fim'].forEach(id => Object.assign(byId(id), { min: firstDay, max: lastDay }));
 }
 
 const date = (id, label, key) => field(label, inputOf(id, { type: 'date', value: period[key], onchange: event => { period[key] = event.target.value; } }), { half: true });
+
+/** O formato que nao serve para a escolha fica desabilitado, com o motivo escrito. */
+function formatChoice(isOffered) {
+    const options = Object.keys(FORMATS).map(name => node('label', { className: 'choice' },
+        node('input', { type: 'radio', name: 'formato', checked: name === format, disabled: !isOffered(name), onchange: () => { format = name; } }),
+        FORMATS[name].length > 1 && !isOffered(name) ? `${name} (solar maps only)` : name));
+    const group = node('div', { className: 'field field-choices', role: 'radiogroup' }, node('span', { id: 'formato_nome', textContent: 'File type' }), node('div', { className: 'choices' }, ...options));
+    group.setAttribute('aria-labelledby', 'formato_nome');
+    return group;
+}
 
 function draw() {
     const { profile, maxDays, instruments } = catalog;
@@ -105,25 +117,20 @@ function draw() {
     const limited = profile !== 'ADMINISTRATOR';
     const lock = LOCKS[profile];
     const form = node('form', { noValidate: true, onsubmit: event => { event.preventDefault(); search(event.submitter); } },
-        heading('Download Solar Data', { help: DOWNLOAD_HELP, note: `${profileName(profile)}. ${limited ? `Up to ${maxDays} days per search.` : 'No limit of days.'}` }),
-        part('1. Instrument and resolution', text(`${ORIGIN_TEXT} If you are not sure, start with 1 s.`, 'intro'),
+        heading('Download Solar Data', { help: DOWNLOAD_HELP, note: ['Your profile: ', node('strong', { textContent: profileName(profile) }), limited ? `. Up to ${maxDays} days per search.` : '. No limit of days.'] }),
+        part('1. Instrument and resolution', text('Native is recorded by the telescope. Derived is calculated by MackSun, in smaller files. Not sure? Start with 1 s.', 'intro'),
             lock && node('p', { className: 'notice' }, node('strong', { textContent: 'All data is free. ' }), lock[0], link(...lock[1])), node('div', { className: 'cards' }, ...instruments.map(instrumentCard))),
         node('div', { className: 'duas' },
             part('2. Period (UTC)', node('div', { className: 'fields' }, date('inicio', 'Start', 'from'), date('fim', 'End', 'to')), node('p', { className: 'hint', id: 'periodo' })),
-            part('3. Format', node('div', { className: 'choices' }, ...Object.keys(FORMATS).map(name => node('label', { className: 'choice' },
-                node('input', { type: 'radio', name: 'formato', checked: name === format, disabled: !isOffered(name), onchange: () => { format = name; } }), name))),
-            node('p', { className: 'hint' }, isOffered('CSV') ? 'FITS is the best choice for research. CSV opens in any program. ' : choice.group === MAPS ? 'Each map has the data in FITS and the image in PNG. ' : 'CSV exists only for 1 s and metadata. ',
-                link('See the columns of each file', withQuery('columns', { instrument: choice.instrument, data: `${choice.group}|${choice.label}` }))))),
+            part('3. Format', formatChoice(isOffered), node('p', { className: 'hint' }, isOffered('CSV') ? 'FITS for research, CSV for any program. ' : choice.group === MAPS ? 'The data in FITS and the image in PNG. ' : 'CSV exists only for 1 s and metadata. ',
+                link('See the columns', withQuery('columns', { instrument: choice.instrument, data: `${choice.group}|${choice.label}` }))))),
         node('div', { className: 'form-actions' }, press('Clear', clear, 'outline'), withIcon('search', submit('Search'))));
     byId('busca').replaceChildren(card('', form));
     showPeriod();
 }
 
-/** A busca fica no endereco: voltar, recarregar ou mandar o link abre com ela feita. */
-const keep = values => history.replaceState(null, '', Object.keys(values).length ? withQuery(window.location.pathname, values) : window.location.pathname);
-
 function clear() {
-    keep({});
+    keepInAddress({});
     Object.assign(period, { from: '', to: '' });
     format = 'FITS';
     choice = firstChoice();
@@ -141,7 +148,7 @@ function isPeriodRight() {
 
 async function search(button) {
     if (!isPeriodRight()) return;
-    keep({ instrument: choice.instrument, data: `${choice.group}|${choice.label}`, day: period.from, until: period.to, format });
+    keepInAddress({ instrument: choice.instrument, data: `${choice.group}|${choice.label}`, day: period.from, until: period.to, format });
     await busy(button, () => result.search({ ...choice, formats: FORMATS[format], startDate: period.from, endDate: period.to }));
 }
 

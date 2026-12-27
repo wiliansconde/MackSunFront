@@ -10,15 +10,16 @@
 .faixa_inicial img { justify-self: center; width: 18rem; mask-image: radial-gradient(circle, black 60%, transparent 71%); }
 .inicio_secao { width: 100%; max-width: var(--header-width); margin-top: 2.25rem; padding: 0 2rem; }
 .inicio_secao > * + * { margin-top: 1.25rem; }
-.instrument-grid { display: grid; gap: 1rem; }
-.instrument-card { display: flex; align-items: center; gap: 1.5rem; padding: .75rem 1.25rem .75rem .75rem; border: 1px solid var(--line); border-radius: .75rem; }
+.instrument-grid { display: grid; grid-auto-rows: 1fr; gap: 1rem; }
+.instrument-card { display: flex; align-items: start; gap: 1.5rem; padding: .9rem 1.25rem .9rem .9rem; border: 1px solid var(--line); border-radius: .75rem; }
 .instrument-photo { display: block; width: 12.5rem; aspect-ratio: 4 / 3; border-radius: var(--radius-small); object-fit: cover; }
 .instrument-body { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 13.75rem; gap: .4rem 1.25rem; min-width: 0; }
 .instrument-body h3 { font-size: 1.25rem; }
 .instrument-details { display: grid; grid-template-rows: auto auto; grid-template-columns: 8rem minmax(0, 1fr) 12.25rem; grid-auto-flow: column; gap: .1rem 1rem; margin-top: .4rem; font-size: .9375rem; line-height: 1.45; }
 .instrument-details dt { color: var(--text-soft); font-size: var(--size-smaller); }
-.instrument-details .instrument-link { display: block; padding: .2rem 0; font-size: var(--size-small); }
-.instrument-actions { display: grid; grid-row: 1 / span 3; grid-column: 2; align-self: center; gap: .6rem; text-align: center; }
+.instrument-link, .codigos_topo a { padding: .35rem 0; }
+.instrument-details .instrument-link { display: block; font-size: var(--size-small); }
+.instrument-actions { display: grid; grid-row: 1 / span 3; grid-column: 2; align-self: start; gap: .35rem; text-align: center; }
 
 /* Busca */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(21rem, 1fr)); gap: 1rem; }
@@ -40,7 +41,7 @@
 .publica_arquivo > * + * { margin-top: .6rem; }
 .codigos_topo { display: flex; align-items: baseline; gap: 1rem; }
 .codigos_topo p { font-weight: bold; }
-.card .codigos_grid, .codigos_grid { max-height: 9.5rem; margin-top: .6rem; overflow: auto; border: 1px solid var(--line); border-radius: .5rem; }
+.card .codigos_grid, .codigos_grid { max-height: 14.5rem; margin-top: .6rem; overflow: auto; border: 1px solid var(--line); border-radius: .5rem; }
 .tabela_codigos :is(th, td) { padding: .35rem 1rem; font-size: var(--size-small); }
 .tabela_codigos th { position: sticky; top: 0; z-index: 1; }
 .tabela_codigos th:nth-child(2) { width: 7rem; }
@@ -60,18 +61,34 @@
 .publica_notas.em_3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 /* Documentacao, sobre e contato */
-.passos_pg { display: grid; gap: .85rem; list-style: none; counter-reset: passo; }
-.passos_pg li { position: relative; padding-left: 2.75rem; counter-increment: passo; }
-.passos_pg li::before { content: counter(passo); position: absolute; left: 0; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--accent); color: var(--on-dark); font-weight: bold; }
-.exemplos_pg { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
-.exemplo_pg { display: flex; flex-direction: column; gap: .6rem; padding: 1rem 1.15rem; border: 1px solid var(--line); border-radius: var(--radius); }
-.exemplo_pg ol { padding-left: 1.1rem; font-size: .9375rem; }
-.exemplo_pg .btn { align-self: flex-start; margin-top: auto; }
-.pergunta { max-width: var(--text-width); padding: .7rem 0; border-bottom: 1px solid var(--line); }
-.index-part > .pergunta + .pergunta { margin-top: 0; }
-.pergunta p { margin-top: .5rem; }
+/* How to download: o print a esquerda, com os blocos numerados, e a explicacao a direita */
+.guide-part { display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); gap: 1.5rem; margin-top: 2rem; }
+.guide-side { position: sticky; top: 5.25rem; align-self: start; }
+.guide-text { padding: 1.25rem 1.5rem; border-radius: var(--radius); background: var(--surface-soft); }
+.guide-figure { position: relative; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.guide-figure img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.guide-number { display: grid; flex: none; place-items: center; width: 2.6rem; height: 2.6rem; border: 3px solid var(--surface); border-radius: 50%; background: var(--brand); color: var(--on-dark); font: bold 1.35rem var(--font); }
+.guide-mark { position: absolute; border: 3px solid var(--brand); border-radius: .6rem; }
+.guide-mark .guide-number { position: absolute; }
+.at-corner .guide-number { top: 0; left: 0; transform: translate(-45%, -50%); }
+.at-top .guide-number { bottom: 100%; left: 50%; transform: translate(-50%, 4px); }
+.at-bottom .guide-number { top: 100%; left: 50%; transform: translate(-50%, -4px); }
+.guide-mark.is-here { background: rgb(204 20 29 / 14%); box-shadow: 0 0 0 3px var(--brand); }
+.guide-step { padding: 1rem 0; }
+.guide-step + .guide-step { border-top: 1px solid var(--line-strong); }
+.guide-step h3 { display: flex; align-items: center; gap: .7rem; margin-bottom: .5rem; }
+.guide-step > * + * { margin-top: .6rem; }
+.guide-step .table { background: var(--surface); }
+.guide-step .code-block, .guide-step pre { background: var(--surface); }
+.guide-name { margin-top: 1.5rem; }
+.guide-name code { display: block; margin: .5rem 0; font-family: var(--font-code); font-size: var(--size-small); overflow-wrap: anywhere; }
+.guide-open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1.5rem 2rem; }
+.guide-answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1.5rem 2rem; }
+.guide-answers h3 + * { margin-top: .4rem; }
+.guide-answers p + p, .guide-answers .table + p, .guide-answers div + p { margin-top: .5rem; }
+.guide-part ~ h2 { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
 /* Equipe, na pagina About. A foto sai por cima do cartao. */
-.team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 5.5rem 1.5rem; margin-top: 5.75rem; }
+.team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5.5rem 1.5rem; margin-top: 5.75rem; }
 .team-grid + h3 { margin-top: 2.75rem; }
 .team-card { position: relative; padding: 6rem 1.4rem 1.4rem; border: 1px solid var(--line); border-radius: 1.125rem; background: var(--surface); box-shadow: 0 4px 14px rgb(0 0 0 / 5%); font-size: var(--size-small); line-height: 1.7; }
 .team-photo { position: absolute; top: -3.5rem; left: 50%; width: 8.75rem; height: 8.75rem; border: 4px solid var(--surface); border-radius: 1.125rem; object-fit: cover; box-shadow: 0 8px 20px rgb(0 0 0 / 12%); transform: translateX(-50%); }
@@ -91,6 +108,7 @@
 
 /* Conta */
 .account-links { display: flex; gap: 1.5rem; }
+.account-links a { padding: .35rem 0; }
 .flare_grupo { display: grid; gap: .4rem; }
 .linha_flare { display: grid; grid-template-columns: 8rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
 .trancado { color: var(--text-soft); font-size: var(--size-small); }
@@ -204,8 +222,12 @@
     .help-open .tabela_colunas th:nth-child(5) { width: 19%; }
     .help-open .duas { gap: 0 1.5rem; }
 }
+@media (max-width: 1200px) {
+    .guide-mark .guide-number { width: 1.9rem; height: 1.9rem; border-width: 2px; font-size: 1rem; }
+}
 @media (max-width: 900px) {
-    .duas, .criterio, .faixa_dentro, .edicao, .publica_notas.em_2, .publica_notas.em_3 { grid-template-columns: minmax(0, 1fr); }
+    .guide-side { position: static; }
+    .duas, .guide-part, .guide-open, .criterio, .faixa_dentro, .edicao, .publica_notas.em_2, .publica_notas.em_3 { grid-template-columns: minmax(0, 1fr); }
     .instrument-body { grid-template-columns: minmax(0, 1fr); }
     .instrument-details { grid-template-rows: none; grid-template-columns: 6rem minmax(0, 1fr); grid-auto-flow: row; }
     .instrument-actions { grid-row: auto; grid-column: 1; justify-items: start; }

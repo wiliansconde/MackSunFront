@@ -52,7 +52,7 @@ const draw = (users, reload) => {
         { label: 'Name', test: (user, value) => has(user.fullName || '', value) }, { label: 'E-mail', test: (user, value) => has(user.email || '', value) },
         { label: 'Profile', options: PROFILES.map(([value, name]) => [value, name]), test: (user, value) => user.profile?.type === value },
         { label: 'Status', options: ['Active', 'Deleted'], value: 'Active', test: (user, value) => user.deleted === (value === 'Deleted') }], test => list.replaceChildren(dataTable('Users', [
-        { text: 'Name', value: ({ fullName }) => fullName || '-' }, { text: 'E-mail', value: ({ email }) => email }, { text: 'Profile', value: ({ profile }) => profileName(profile?.type) },
+        { text: 'Name and e-mail', value: ({ fullName }) => fullName || '-', cell: ({ fullName, email }) => [fullName || '-', node('small', { textContent: email })] }, { text: 'Profile', value: ({ profile }) => profileName(profile?.type) },
         { text: 'Status', value: ({ deleted }) => (deleted ? 'Deleted' : 'Active'), cell: ({ deleted }) => badgeOf(deleted ? 'Deleted' : 'Active', deleted ? 'badge-error' : 'badge-ok') },
         { text: 'Last change', value: ({ updatedAt }) => updatedAt || '', cell: ({ updatedAt, updatedBy }) => [formatMoment(updatedAt).slice(0, 10), updatedBy ? node('small', { textContent: ` by ${updatedBy}` }) : ''] },
         { text: 'Actions', cell: user => actions(user, reload) }], users.filter(test), 'No user found. Clear the filters to see all of them.'))), list];

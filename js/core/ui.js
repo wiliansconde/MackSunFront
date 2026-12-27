@@ -46,7 +46,7 @@ export async function copyText(value, message = 'Copied.') {
 }
 
 export const heading = (title, { help, action, note } = {}) => node('div', { className: 'page-head' }, node('h1', { className: 'title', textContent: title }),
-    note && node('span', { className: 'note', textContent: note }), (action || help) && node('div', { className: 'page-head-actions' }, action, help && helpButton(help)));
+    (note || action || help) && node('div', { className: 'page-head-actions' }, note && node('p', { className: 'note' }, ...note), action, help && helpButton(help)));
 export const part = (title, ...content) => node('section', { className: 'part' }, node('h2', { textContent: title }), ...content);
 export const card = (size, ...content) => node('section', { className: `card${size && ` card-${size}`}` }, ...content);
 
@@ -138,17 +138,17 @@ export function closeModals() {
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && document.querySelector('.modal:not(.is-closed)')) dismiss(); });
 
 const PAGE_ROWS = 25;
-/** heads: { text, value, cell }. Com value, a coluna ordena. Lista longa ganha setas de pagina. */
-export function dataTable(caption, heads, rows, empty = 'Nothing found.', start = 0, direction = 1) {
+/** heads: { text, value, cell }. Com value, a coluna ordena. Lista longa ganha setas de pagina. onPage recebe a pagina aberta, a partir de 0. */
+export function dataTable(caption, heads, rows, empty = 'Nothing found.', start = 0, direction = 1, { firstPage = 0, onPage = () => {} } = {}) {
     let sort = start;
     let way = direction;
-    let page = 0;
+    let page = Math.min(firstPage, Math.max(0, Math.ceil(rows.length / PAGE_ROWS) - 1));
     const table = node('table', { className: 'table' }, node('caption', { className: 'sr-only', textContent: caption }));
     const top = table.createTHead().insertRow();
     const body = table.createTBody();
     const cells = heads.map((head, index) => {
         const th = node('th', { scope: 'col' });
-        th.append(head.value ? node('button', { type: 'button', className: 'sort', textContent: head.text, onclick: () => { way = sort === index ? -way : 1; sort = index; page = 0; draw(); } }) : head.text);
+        th.append(head.value ? node('button', { type: 'button', className: 'sort', textContent: head.text, onclick: () => { way = sort === index ? -way : 1; sort = index; page = 0; draw(); onPage(page); } }) : head.text);
         top.append(th);
         return th;
     });
@@ -162,20 +162,21 @@ export function dataTable(caption, heads, rows, empty = 'Nothing found.', start 
             return tr;
         }));
         if (!list.length) body.append(node('tr', {}, node('td', { colSpan: heads.length, className: 'empty', textContent: empty })));
-        pages.replaceChildren(...[pager(page, Math.ceil(list.length / PAGE_ROWS), target => { page = target; draw(); })].filter(Boolean));
+        pages.replaceChildren(...[pager(page, Math.ceil(list.length / PAGE_ROWS), target => { page = target; draw(); onPage(page); })].filter(Boolean));
     }
     const pages = node('div');
     draw();
     return node('div', {}, node('div', { className: 'table-wrap' }, table), pages);
 }
 
-/** fields: { label, options ou type, value, test }. Refaz a lista quando a pessoa escolhe Search. */
+/** fields: { key, label, options ou type, value, test }. Refaz a lista quando a pessoa escolhe Search. render recebe o teste e os valores por key. */
 export function filters(fields, render) {
     const controls = fields.map(({ label, options, type = 'text', value = '' }, index) => {
         const control = options ? choiceOf(`filtro_${index}`, [['', 'All'], ...options], value) : inputOf(`filtro_${index}`, { type, value });
         return [control, node('label', {}, label, control)];
     });
-    const search = () => render(row => fields.every(({ test }, index) => !controls[index][0].value || test(row, controls[index][0].value.trim())));
+    const search = () => render(row => fields.every(({ test }, index) => !controls[index][0].value || test(row, controls[index][0].value.trim())),
+        Object.fromEntries(fields.map(({ key }, index) => [key, controls[index][0].value.trim()])));
     const clear = () => { controls.forEach(([control]) => { control.value = ''; }); search(); };
     const form = withDates(node('form', { className: 'filters', onsubmit: event => { event.preventDefault(); search(); } }, ...controls.map(([, box]) => box),
         node('div', { className: 'filters-actions' }, press('Clear', clear, 'outline'), withIcon('search', submit('Search', '')))));
@@ -184,20 +185,26 @@ export function filters(fields, render) {
 }
 export const has = (value, wanted) => value.toLowerCase().includes(wanted.toLowerCase());
 
-/** Indice da pagina, a esquerda. entries: [titulo, conteudo]. */
-export function withIndex(entries) {
-    const body = node('div', { className: '' }, ...entries.map(([title, ...content], index) => node('section', { id: `parte_${index}`, className: 'index-part' }, node('h2', { textContent: title }), ...content)));
-    const links = entries.map(([title], index) => node('button', { type: 'button', textContent: title, onclick: () => byId(`parte_${index}`).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }));
+/** Uma parte de uma secao, com titulo proprio. Vira subitem do indice, menos com listed falso. */
+export const subpart = (id, title, content, listed = true) => node('section', { id, className: `subpart ${listed ? 'is-listed' : ''}` }, node('h3', { textContent: title }), ...content);
+
+const scrollTo = place => place.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+/** Indice da pagina, a esquerda. entries: [titulo, conteudo]. As subpart do conteudo viram subitens. linksOf: links para outras paginas, no fim de cada item. */
+export function withIndex(entries, linksOf = () => []) {
+    const sections = entries.map(([title, ...content], index) => node('section', { id: `parte_${index}`, className: 'index-part' }, node('h2', { textContent: title }), ...content));
+    const body = node('div', {}, ...sections);
+    const buttonTo = (place, className = '') => ({ place, button: node('button', { type: 'button', className, textContent: place.querySelector('h2, h3').textContent, onclick: () => scrollTo(place) }) });
+    const groups = sections.map((section, index) => ({ items: [buttonTo(section), ...[...section.querySelectorAll('.is-listed')].map(part => buttonTo(part, 'is-sub'))], links: linksOf(index) }));
+    const items = groups.flatMap(group => group.items);
     const follow = () => {
         if (!body.isConnected) { window.removeEventListener('scroll', follow); return; }
-        const tops = [...body.children].map(section => section.getBoundingClientRect().top);
         const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-        const here = end ? tops.length - 1 : Math.max(0, tops.findLastIndex(top => top < window.innerHeight * 0.35));
-        links.forEach((button, index) => button.setAttribute('aria-current', String(index === here)));
+        const here = end ? items.length - 1 : Math.max(0, items.findLastIndex(({ place }) => place.getBoundingClientRect().top < window.innerHeight * 0.35));
+        items.forEach(({ button }, index) => button.setAttribute('aria-current', String(index === here)));
     };
     window.addEventListener('scroll', follow, { passive: true });
     setTimeout(follow);
-    const nav = node('nav', { className: 'side-nav' }, node('p', { textContent: 'On this page' }), ...links);
+    const nav = node('nav', { className: 'side-nav' }, node('p', { textContent: 'On this page' }), ...groups.flatMap(({ items: own, links }) => [...own.map(({ button }) => button), ...links]));
     nav.setAttribute('aria-label', 'On this page');
     return node('div', { className: 'with-index' }, nav, body);
 }

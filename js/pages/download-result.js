@@ -66,7 +66,7 @@ export class SearchResult {
         const near = [previousDay, nextDay].filter(Boolean);
         const others = this.wanted.group === SERIES && available.length ? ` These other resolutions have data: ${available.map(resolutionText).join(', ')}.` : '';
         this.place.replaceChildren(card('', node('h2', { textContent: 'No data on these days' }), text(`${describe(this.wanted)}.${others}${near.length ? ' The nearest days with data are:' : ''}`, 'intro'),
-            node('div', { className: 'actions' }, ...near.map(day => press(day, () => this.onDay(day))), link('See all the days with data', withQuery('instruments', { instrument: this.wanted.instrument })))));
+            node('div', { className: 'actions' }, ...near.map(day => press(day, () => this.onDay(day))), link('See all the days with data', withQuery('instruments', { instrument: this.wanted.instrument, part: 'days' })))));
     }
 
     table(rows) {

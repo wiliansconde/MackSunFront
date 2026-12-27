@@ -45,4 +45,10 @@ export const go = address => { window.location.href = urlOf(address); };
 /** "download-data" com os valores depois do ?. Valor vazio nao entra. */
 export const withQuery = (page, values) => `${page}?${new URLSearchParams(Object.entries(values).filter(([, value]) => value))}`;
 
+/** Guarda no endereco o que a pessoa escolheu: recarregar, voltar ou mandar o link abre igual. Valor vazio nao entra. */
+export function keepInAddress(values) {
+    const search = new URLSearchParams(Object.entries(values).filter(([, value]) => value)).toString();
+    history.replaceState(null, '', window.location.pathname + (search && `?${search}`));
+}
+
 export const query = () => Object.fromEntries(new URLSearchParams(window.location.search));

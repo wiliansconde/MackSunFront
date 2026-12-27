@@ -1,7 +1,7 @@
 import { call, loadInstruments } from '../core/api.js';
 import { codesOf, loadCodes } from '../core/codes.js';
 import { renderFilesPage } from '../core/files-view.js';
-import { withQuery } from '../core/routes.js';
+import { keepInAddress } from '../core/routes.js';
 import { byId, card, heading, node, press, text } from '../core/ui.js';
 
 const COLUMNS_HELP = {
@@ -29,7 +29,7 @@ export default async function render({ instrument, data, from }) {
             button.setAttribute('aria-pressed', String(entry === item));
             return button;
         }));
-        history.replaceState(null, '', withQuery(window.location.pathname, { instrument: item.instrument, data: key, from }));
+        keepInAddress({ instrument: item.instrument, data: key, from });
         if (!files.has(item)) files.set(item, await call(`public/instruments/${encodeURIComponent(item.instrument)}/files`));
         renderFilesPage('publica', { ...item, ...files.get(item), codes: codesOf(codes, item.instrument) }, key);
     }
