@@ -185,6 +185,9 @@ export function filters(fields, render) {
 }
 export const has = (value, wanted) => value.toLowerCase().includes(wanted.toLowerCase());
 
+/** Uma pergunta com a resposta aberta na pagina. */
+export const answer = (question, ...content) => node('div', {}, node('h3', { textContent: question }), ...content.map(item => (typeof item === 'string' ? text(item) : item)));
+
 /** Uma parte de uma secao, com titulo proprio. Vira subitem do indice, menos com listed falso. */
 export const subpart = (id, title, content, listed = true) => node('section', { id, className: `subpart ${listed ? 'is-listed' : ''}` }, node('h3', { textContent: title }), ...content);
 

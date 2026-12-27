@@ -1,5 +1,9 @@
 /* Os desenhos do menu das areas, um por pagina. */
 export const AREA_ICONS = {
+    documentation: "<path d='M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0' /><path d='M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0' /><path d='M3 6v13' /><path d='M12 6v13' /><path d='M21 6v13' />",
+    "how-to-download": "<path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2' /><path d='M7 11l5 5l5 -5' /><path d='M12 4l0 12' />",
+    columns: "<path d='M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14' /><path d='M3 10h18' /><path d='M10 3v18' />",
+    "code-examples": "<path d='M7 8l-4 4l4 4' /><path d='M17 8l4 4l-4 4' /><path d='M14 4l-4 16' />",
     administration: "<path d='M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1' /><path d='M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1' /><path d='M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1' /><path d='M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1' />",
     users: "<path d='M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0' /><path d='M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2' />",
     "access-requests": "<path d='M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0' /><path d='M16 19h6' /><path d='M19 16v6' /><path d='M6 21v-2a4 4 0 0 1 4 -4h4' />",

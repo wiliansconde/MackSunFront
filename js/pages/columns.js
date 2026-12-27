@@ -2,18 +2,14 @@ import { call, loadInstruments } from '../core/api.js';
 import { codesOf, loadCodes } from '../core/codes.js';
 import { renderFilesPage } from '../core/files-view.js';
 import { keepInAddress } from '../core/routes.js';
-import { byId, card, heading, node, press, text } from '../core/ui.js';
+import { answer, byId, card, heading, node, part, press, text } from '../core/ui.js';
 
-const COLUMNS_HELP = {
-    title: 'How to read the columns', intro: 'What each file has inside. Choose the instrument and the data, and the tables change.',
-    items: [
-        ['What do the tables show?', 'One line for each column of the file: the name, the type, the unit and what it means. The names are exactly the ones in the file.'],
-        ['What does "-" mean in Unit?', 'The value has no unit, such as a date, a counter or a code.'],
-        ['What are the header fields?', 'Information about the whole file, such as the instrument and the period. They are at the top of the file, before the table.'],
-        ['What changes between FITS and CSV?', ['The values are the same.', 'FITS keeps the units and the description inside the file. CSV is text, with the pipe (|) between the columns, and exists only for 1 s and metadata.']]],
-    know: [['Why does a column exist only in part of the dates?', 'The way the telescope recorded changed over the years. When this happens, the description says it.'], ['A value is empty in the file', 'There was no valid sample at that moment. MackSun does not invent values.']],
-    more: ['See the code examples', 'code-examples']
-};
+const reading = () => part('How to read the tables', node('div', { className: 'guide-answers' },
+    answer('Columns', 'One line for each column of the file, with the same name that is in the file. "-" in Unit means that the value has no unit, such as a date, a counter or a code.'),
+    answer('Header fields', 'Information about the whole file, such as the instrument and the period. They are at the top of the file, before the table.'),
+    answer('FITS and CSV', 'The values are the same. FITS keeps the units and the description inside the file. CSV exists only for 1 s and metadata.'),
+    answer('A column that exists only in part of the dates', 'The way the telescope recorded changed over the years. When this happens, the description says it.'),
+    answer('A value is empty in the file', 'There was no valid sample at that moment. MackSun does not invent values.')));
 
 /** Um grupo de botoes com o nome em cima. */
 const choices = (id, name) => { const box = node('div', { role: 'group' }, node('p', { textContent: name }), node('div', { className: 'toggles', id })); box.setAttribute('aria-label', name); return box; };
@@ -21,8 +17,8 @@ const choices = (id, name) => { const box = node('div', { role: 'group' }, node(
 export default async function render({ instrument, data, from }) {
     const [items, codes] = await Promise.all([loadInstruments(), loadCodes()]);
     const files = new Map();
-    const page = card('', heading('Columns and file format', { help: COLUMNS_HELP }), text('What is in the files of each instrument. CSV files use the pipe (|) as separator.', 'intro'),
-        node('div', { className: 'publica_filtros' }, choices('publica_escolha', 'Instrument'), choices('publica_resolucao', 'Data')), node('div', { id: 'publica_codigos' }), node('div', { id: 'publica_arquivos' }));
+    const page = card('', heading('Columns and file format'), text('What is in the files of each instrument. CSV files use the pipe (|) as separator.', 'intro'),
+        node('div', { className: 'publica_filtros' }, choices('publica_escolha', 'Instrument'), choices('publica_resolucao', 'Data')), node('div', { id: 'publica_codigos' }), node('div', { id: 'publica_arquivos' }), reading());
     async function show(item, key) {
         byId('publica_escolha').replaceChildren(...items.map(entry => {
             const button = press(entry.instrument, () => show(entry));

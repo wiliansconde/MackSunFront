@@ -68,12 +68,12 @@ function optionInput(instrument, group, { label, allowed }) {
 
 function instrumentCard({ instrument, frequency, groups }) {
     return node('fieldset', { className: `choice-group ${instrument === choice?.instrument ? 'is-chosen' : ''}` }, node('legend', { textContent: instrument }), text(frequency, 'hint'),
-        ...groups.map(({ name, options }) => node('div', { className: 'grupo_opcoes' }, node('p', { className: 'grupo_nome', textContent: name }),
+        node('div', { className: 'choice-kinds' }, ...groups.map(({ name, options }) => node('div', { className: 'grupo_opcoes' }, node('p', { className: 'grupo_nome', textContent: name }),
             // A nativa e a derivada ficam em linhas separadas, porque sao dados diferentes.
             ...['', ...ORIGINS].map(origin => [origin, options.filter(({ label }) => originOf(label) === origin)]).filter(([, list]) => list.length).map(([origin, list]) => {
                 const choices = node('div', { className: 'choices' }, ...list.map(option => optionInput(instrument, name, option)));
                 return origin ? node('div', { className: 'choices-named' }, node('span', { textContent: origin }), choices) : choices;
-            }))));
+            })))));
 }
 
 /** O periodo com dado da opcao escolhida, embaixo das datas e nos limites do calendario. */

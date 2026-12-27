@@ -41,5 +41,5 @@ export default async function render({ id }) {
             field('Format', choiceOf('formato_codigo', formats, found?.format || 'FITS'), { required: true, half: true, hint: 'The file that the code opens.' })),
         field('Description', inputOf('texto_codigo', { value: found?.description || '', maxLength: 300 }), { hint: 'Optional. What to change before running it, for example.' }),
         field('Code', node('textarea', { id: 'codigo', rows: 16, spellcheck: false, value: found?.code || '' }), { required: true, hint: 'Run it on a real file before publishing.' }), node('h2', { textContent: 'Preview' }), preview, problem,
-        node('div', { className: 'form-actions' }, press('Cancel', () => { isDirty = false; go('admin-codes'); }, 'outline'), submit('Save'))));
+        node('div', { className: 'form-actions' }, press('Cancel', () => go('admin-codes'), 'outline'), submit('Save'))));
 }

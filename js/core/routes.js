@@ -5,9 +5,9 @@ const ROUTES = {
     'solar-flares': '/exibir-flare.html',
     instruments: '/pages/wiki/telescopios.html',
     columns: '/pages/wiki/arquivos-telescopios.html',
+    documentation: '/pages/wiki/documentation.html',
     'code-examples': '/pages/wiki/index.html',
     'how-to-download': '/pages/wiki/como-exportar.html',
-    'poemas-dataset': '/poemas-solar-data.html',
     about: '/about.html',
     contact: '/contact-and-support.html',
     terms: '/terms.html',
@@ -36,9 +36,6 @@ export function urlOf(address) {
     const [page, query] = address.split('?');
     return ROUTES[page] + (query ? `?${query}` : '');
 }
-
-/** Existe uma pagina com este nome? */
-export const hasPage = page => page in ROUTES;
 
 export const go = address => { window.location.href = urlOf(address); };
 

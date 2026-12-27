@@ -5,11 +5,8 @@ import { urlOf, withQuery } from './routes.js';
 import { askLogin, logOut, role, user } from './session.js';
 import { html, link, linkButton, node, press } from './ui.js';
 
-/** Um item com lista no lugar da pagina abre essa lista. Incluir uma pagina ali basta para ela aparecer no menu. */
-const MAIN_MENU = [['Download Data', 'download-data'], ['Solar Flares', 'solar-flares'], ['Instruments', 'instruments'],
-    ['Documentation', [['How to download', 'how-to-download'], ['Columns and file format', 'columns'], ['Code examples', 'code-examples'], ['POEMAS dataset', 'poemas-dataset']]],
-    ['About', 'about']];
-const FOOTER_MENU = [['About', 'about'], ['Download Data', 'download-data'], ['Documentation', 'how-to-download'], ['Terms of Use', 'terms'], ['Privacy Policy', 'privacy'], ['Contact and Support', 'contact']];
+const MAIN_MENU = [['Download Data', 'download-data'], ['Solar Flares', 'solar-flares'], ['Instruments', 'instruments'], ['Documentation', 'documentation'], ['About', 'about']];
+const FOOTER_MENU = [['About', 'about'], ['Download Data', 'download-data'], ['Documentation', 'documentation'], ['Terms of Use', 'terms'], ['Privacy Policy', 'privacy'], ['Contact and Support', 'contact']];
 const LOGOS = [['logo-m-mackenzie.png', 'Mackenzie University', 60], ['logo-linea.webp', 'LIneA', 80], ['logo-capes.jpg', 'CAPES', 150]];
 
 /** Os grupos do menu e da pagina inicial da administracao. waiting: o numero de /admin/pending que espera uma decisao. */
@@ -26,6 +23,10 @@ export const ADMIN_GROUPS = [
         { page: 'admin-codes', name: 'Code examples', about: 'Python that researchers copy.' }]],
     ['Pipeline', [{ page: 'processing', name: 'Processing history', about: 'What happened to each original file. Use it when a day is missing.' }]]
 ];
+export const DOCUMENTATION = [
+    { page: 'how-to-download', name: 'How to download', about: 'Step by step, with pictures of the screen: choose the data, get the files and open them.' },
+    { page: 'columns', name: 'Columns and file format', about: 'What is inside the files of each instrument: every column, its unit, and the header.' },
+    { page: 'code-examples', name: 'Code examples', about: 'Python ready to copy, to read and plot the files on your computer or in Google Colab.' }];
 const ACCOUNT = [['', [
     { page: 'my-profile', name: 'My profile' },
     { page: 'change-password', name: 'Change password' },
@@ -33,6 +34,7 @@ const ACCOUNT = [['', [
 /** As areas com menu lateral. Incluir uma pagina aqui basta para ela aparecer no menu. */
 const AREAS = [
     { name: 'Administration', groups: ADMIN_GROUPS },
+    { name: 'Documentation', groups: [['', [{ page: 'documentation', name: 'Overview' }, ...DOCUMENTATION]]] },
     { name: 'My account', groups: ACCOUNT }
 ];
 
@@ -41,25 +43,14 @@ const areaOf = page => AREAS.find(({ groups }) => groups.some(([, items]) => ite
 export const isAdminPage = page => areaOf(page)?.name === 'Administration';
 export const iconOf = page => html(`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AREA_ICONS[page]}</svg>`).firstElementChild;
 
-const current = (element, open) => { if (open) element.setAttribute('aria-current', 'page'); return element; };
+/** O cartao de uma pagina, na abertura da area dela. */
+export const itemCard = item => node('a', { href: urlOf(item.page) }, iconOf(item.page), node('span', {}, node('strong', { textContent: item.name }), node('small', { textContent: item.about })));
 
-/** O botao do menu e a lista dele. Fecha com Esc, com um clique fora e quando o foco sai. */
-function menuGroup([name, pages], page) {
-    const list = node('div', { className: 'nav-list', id: 'nav_list', hidden: true }, ...pages.map(([title, target]) => current(link(title, target), target === page)));
-    const show = open => { list.hidden = !open; button.setAttribute('aria-expanded', String(open)); };
-    const button = current(node('button', { type: 'button', className: 'nav-link', textContent: name, onclick: () => show(list.hidden) }), pages.some(([, target]) => target === page));
-    button.setAttribute('aria-controls', list.id);
-    const group = node('div', { className: 'nav-group' }, button, list);
-    group.addEventListener('keydown', event => { if (event.key === 'Escape' && !list.hidden) { show(false); button.focus(); } });
-    group.addEventListener('focusout', ({ relatedTarget }) => { if (relatedTarget && !group.contains(relatedTarget)) show(false); });
-    document.addEventListener('click', ({ target }) => { if (!group.contains(target)) show(false); });
-    show(false);
-    return group;
-}
+const current = (element, open) => { if (open) element.setAttribute('aria-current', 'page'); return element; };
 
 function header(page) {
     const area = areaOf(page)?.name;
-    const item = ([name, target]) => (Array.isArray(target) ? menuGroup([name, target], page) : current(link(name, target, 'nav-link'), target === page || name === area));
+    const item = ([name, target]) => current(link(name, target, 'nav-link'), target === page || name === area);
     const person = user();
     const login = link('Log in', 'login', 'nav-link');
     login.addEventListener('click', () => { if (page !== 'login') askLogin(''); });

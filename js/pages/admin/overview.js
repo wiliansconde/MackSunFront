@@ -1,7 +1,7 @@
 import { call } from '../../core/api.js';
-import { ADMIN_GROUPS, iconOf } from '../../core/layout.js';
+import { ADMIN_GROUPS, itemCard } from '../../core/layout.js';
 import { plural } from '../../core/labels.js';
-import { go, urlOf } from '../../core/routes.js';
+import { go } from '../../core/routes.js';
 import { card, heading, link, node, part, press, text } from '../../core/ui.js';
 
 const ADMINISTRATION_HELP = {
@@ -15,8 +15,6 @@ const ADMINISTRATION_HELP = {
         ['How often do they change?', ['Requests: at once, when a person sends one.', 'Solar maps: every time JOB 05 runs.', 'Original files that failed: every time JOB 06 runs.']]],
     know: [['Who can open the administration?', 'Only people with the Administrator profile.'], ['Two administrators can work at the same time?', 'Yes. If the other one already decided, the item leaves the list when you open the page again.']]
 };
-
-const itemCard = item => node('a', { href: urlOf(item.page) }, iconOf(item.page), node('span', {}, node('strong', { textContent: item.name }), node('small', { textContent: item.about })));
 
 export default async function render() {
     const [pending, instruments] = await Promise.all([call('admin/pending'), call('admin/instruments')]);

@@ -5,7 +5,7 @@
 import { loadInstruments } from '../core/api.js';
 import { loadCodes } from '../core/codes.js';
 import { originOf } from '../core/labels.js';
-import { card, copyText, dataTable, heading, link, linkButton, node, press, text } from '../core/ui.js';
+import { answer, card, copyText, dataTable, heading, link, linkButton, node, press, text } from '../core/ui.js';
 import { SCREENS } from './guide-screens.js';
 import { DOWNLOAD_HELP, guideTable } from './download-help.js';
 
@@ -36,7 +36,6 @@ function step(value, title, ...content) {
 }
 
 const part = (side, title, ...steps) => node('div', { className: 'guide-part' }, node('div', {}, node('div', { className: 'guide-side' }, ...side)), node('div', { className: 'guide-text' }, node('h2', { textContent: title }), ...steps));
-const answer = (question, ...content) => node('div', {}, node('h3', { textContent: question }), ...content.map(item => (typeof item === 'string' ? text(item) : item)));
 
 const chooseTheData = () => part([figure(SCREENS.search, 'The Download Data page, with four numbered blocks: 1 instrument and resolution, 2 period, 3 format, 4 the Search button.')], 'Choose the data',
     step(1, 'Instrument and resolution', text('Each card is a telescope. The resolution is the time between two values: the smaller it is, the more detail, and the larger the file.'), guideTable(),
