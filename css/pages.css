@@ -22,9 +22,18 @@
 .instrument-actions { display: grid; grid-row: 1 / span 3; grid-column: 2; align-self: start; gap: .35rem; text-align: center; }
 
 /* Busca */
-.grupo_opcoes { display: grid; align-content: start; gap: .35rem; margin-top: .55rem; }
+.grupo_opcoes { display: grid; align-content: start; gap: .55rem; margin-top: .9rem; }
 .grupo_nome { font-weight: bold; }
-.duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem; margin-bottom: 1.25rem; }
+/* Periodo e formato: a mesma moldura dos cartoes, com o titulo em cima da borda. Nunca azul, porque nao sao uma escolha */
+.duas { display: flex; flex-wrap: wrap; gap: 2.4rem 1rem; margin: 2.5rem 0 1.75rem; }
+.duas .part { position: relative; flex: 1 1 28rem; margin: 0; padding: 1.75rem 1rem 1.25rem; border: 1px solid var(--line); border-radius: .8rem; }
+.duas .part > h2 { position: absolute; top: -.85rem; left: .6rem; padding: 0 .4rem; background: var(--surface); line-height: 1.6rem; }
+.duas .part > h2 + * { margin-top: 0; }
+.duas .part:first-child { flex: 0 1 26.25rem; }
+.duas .fields { gap: 1rem; }
+.duas .part > .hint { margin-top: .9rem; }
+.duas .part:first-child > .hint a { display: block; width: fit-content; margin-top: .25rem; }
+.duas + .form-actions { padding-top: 0; border-top: 0; }
 
 /* Instrumentos */
 .telescopio-section { display: flex; align-items: flex-start; gap: 2rem; }
@@ -222,14 +231,13 @@
     .help-open .ancora small { display: none; }
     .help-open #resolucoes :is(th, td) { padding: .45rem .35rem; font-size: var(--size-smaller); }
     .help-open .tabela_colunas th:nth-child(5) { width: 19%; }
-    .help-open .duas { gap: 0 1.5rem; }
 }
 @media (max-width: 1440px) {
     .guide-mark .guide-number { width: 1.9rem; height: 1.9rem; border-width: 2px; font-size: 1rem; }
 }
 @media (max-width: 900px) {
     .guide-side { position: static; }
-    .duas, .guide-part, .guide-open, .criterio, .faixa_dentro, .edicao, .publica_notas.em_2, .publica_notas.em_3 { grid-template-columns: minmax(0, 1fr); }
+    .guide-part, .guide-open, .criterio, .faixa_dentro, .edicao, .publica_notas.em_2, .publica_notas.em_3 { grid-template-columns: minmax(0, 1fr); }
     .instrument-body { grid-template-columns: minmax(0, 1fr); }
     .instrument-details { grid-template-rows: none; grid-template-columns: 6rem minmax(0, 1fr); grid-auto-flow: row; }
     .instrument-actions { grid-row: auto; grid-column: 1; justify-items: start; }
