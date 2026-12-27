@@ -2,7 +2,8 @@
 import { PROFILES } from '../core/profiles.js';
 import { busy, byId, card, field, inputOf, node, press, submit, validate } from '../core/ui.js';
 
-const PASSWORD_RULE = 'At least 15 characters. A short sentence works well. No symbol is required.';
+const MIN_PASSWORD = 4;         // o mesmo do PasswordService, no back
+const PASSWORD_RULE = `At least ${MIN_PASSWORD} characters. A longer one is safer.`;
 export function passwordField(id, label, { fresh } = {}) {
     const input = inputOf(id, { type: 'password', autocomplete: fresh ? 'new-password' : 'current-password' });
     const box = field(label, input, { required: true, hint: fresh && PASSWORD_RULE });
@@ -13,7 +14,7 @@ export function passwordField(id, label, { fresh } = {}) {
     line.append(input, show);
     return box;
 }
-export const passwordError = value => (!value.trim() ? 'Enter a password.' : value.length < 15 ? `Use at least 15 characters. This one has ${value.length}.` : '');
+export const passwordError = value => (!value.trim() ? 'Enter a password.' : value.length < MIN_PASSWORD ? `Use at least ${MIN_PASSWORD} characters. This one has ${value.length}.` : '');
 
 const REVIEW = 'An administrator reads each request. The answer arrives by e-mail.';
 export const PROFILE_HELP = {
