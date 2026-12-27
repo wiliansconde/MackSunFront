@@ -1,6 +1,7 @@
 {
   "routes": [
-    { "route": "/wiki", "redirect": "/pages/wiki/index.html", "statusCode": 301 }
+    { "route": "/wiki", "redirect": "/pages/wiki/index.html", "statusCode": 301 },
+    { "route": "/version.json", "headers": { "Cache-Control": "no-store" } }
   ],
   "globalHeaders": {
     "X-Frame-Options": "DENY",
