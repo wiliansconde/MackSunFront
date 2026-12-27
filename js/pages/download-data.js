@@ -13,6 +13,7 @@ import { endSession, role, updateUser, user } from '../core/session.js';
 import { busy, byId, card, field, heading, inputOf, link, node, part, press, submit, text, validate, withIcon } from '../core/ui.js';
 
 const DAY = 864e5;
+const IN_A_LINE = 3;        // resolucoes em uma linha do cartao
 const LOCKS = {
     VISITOR: ['Resolutions with a lock only need a free account. ', ['Create account', 'register']],
     SOLAR_PHYSICIST: ['Resolutions with a lock need the CRAAM Researcher profile. ', ['Ask for another profile', 'request-upgrade']]
@@ -63,17 +64,26 @@ function optionInput(instrument, group, { label, allowed }) {
     const value = { instrument, group, label };
     const input = node('input', { type: 'radio', name: 'resolucao', disabled: !allowed, checked: isSame(choice, value),
         onchange: () => { choice = value; draw(); document.querySelector('[name=resolucao]:checked').focus({ preventScroll: true }); } });
-    return node('label', { className: 'choice' }, input, optionText(group, label), !allowed && node('span', { className: 'lock', role: 'img', ariaLabel: 'Locked for this profile' }));
+    return node('label', { className: 'choice' }, input, !allowed && node('span', { className: 'lock', role: 'img', ariaLabel: 'Locked for this profile' }), optionText(group, label));
 }
 
+/** As opcoes de um tipo de dado. A nativa e a derivada ficam em linhas separadas, porque sao dados diferentes. */
+function kindPart(instrument, { name, options }) {
+    const lines = ['', ...ORIGINS].map(origin => [origin, options.filter(({ label }) => originOf(label) === origin)]).filter(([, list]) => list.length);
+    return node('div', { className: 'grupo_opcoes' }, node('p', { className: 'grupo_nome', textContent: name }), ...lines.map(([origin, list]) => {
+        const choices = node('div', { className: 'choices' }, ...list.map(option => optionInput(instrument, name, option)));
+        return origin ? node('div', { className: 'choices-named' }, node('span', { textContent: origin }), choices) : choices;
+    }));
+}
+
+/** Com muitas opcoes, o cartao e mais largo e os outros tipos de dado ficam ao lado do primeiro. */
 function instrumentCard({ instrument, frequency, groups }) {
-    return node('fieldset', { className: `choice-group ${instrument === choice?.instrument ? 'is-chosen' : ''}` }, node('legend', { textContent: instrument }), text(frequency, 'hint'),
-        node('div', { className: 'choice-kinds' }, ...groups.map(({ name, options }) => node('div', { className: 'grupo_opcoes' }, node('p', { className: 'grupo_nome', textContent: name }),
-            // A nativa e a derivada ficam em linhas separadas, porque sao dados diferentes.
-            ...['', ...ORIGINS].map(origin => [origin, options.filter(({ label }) => originOf(label) === origin)]).filter(([, list]) => list.length).map(([origin, list]) => {
-                const choices = node('div', { className: 'choices' }, ...list.map(option => optionInput(instrument, name, option)));
-                return origin ? node('div', { className: 'choices-named' }, node('span', { textContent: origin }), choices) : choices;
-            })))));
+    const [first, ...others] = groups;
+    const isWide = ORIGINS.some(origin => first?.options.filter(({ label }) => originOf(label) === origin).length > IN_A_LINE);
+    return node('fieldset', { className: `choice-group ${isWide ? 'is-wide' : ''} ${instrument === choice?.instrument ? 'is-chosen' : ''}` },
+        node('legend', {}, instrument, frequency && node('small', { textContent: ` ${frequency}` })),
+        node('div', { className: 'choice-kinds' }, first && kindPart(instrument, first),
+            others.length > 0 && node('div', { className: 'choice-others' }, ...others.map(group => kindPart(instrument, group)))));
 }
 
 /** O periodo com dado da opcao escolhida, embaixo das datas e nos limites do calendario. */
@@ -119,7 +129,7 @@ function draw() {
     const form = node('form', { noValidate: true, onsubmit: event => { event.preventDefault(); search(event.submitter); } },
         heading('Download Solar Data', { help: DOWNLOAD_HELP, note: ['Your profile: ', node('strong', { textContent: profileName(profile) }), limited ? `. Up to ${maxDays} days per search.` : '. No limit of days.'] }),
         part('1. Instrument and resolution', text('Native is recorded by the telescope. Derived is calculated by MackSun, in smaller files. Not sure? Start with 1 s.', 'intro'),
-            lock && node('p', { className: 'notice' }, node('strong', { textContent: 'All data is free. ' }), lock[0], link(...lock[1])), node('div', { className: 'cards' }, ...instruments.map(instrumentCard))),
+            lock && node('p', { className: 'notice' }, node('strong', { textContent: 'All data is free. ' }), lock[0], link(...lock[1])), node('div', { className: 'choice-groups' }, ...instruments.map(instrumentCard))),
         node('div', { className: 'duas' },
             part('2. Period (UTC)', node('div', { className: 'fields' }, date('inicio', 'Start', 'from'), date('fim', 'End', 'to')), node('p', { className: 'hint', id: 'periodo' })),
             part('3. Format', formatChoice(isOffered), node('p', { className: 'hint' }, isOffered('CSV') ? 'FITS for research, CSV for any program. ' : choice.group === MAPS ? 'The data in FITS and the image in PNG. ' : 'CSV exists only for 1 s and metadata. ',
