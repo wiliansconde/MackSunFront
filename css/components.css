@@ -30,6 +30,7 @@
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
 .actions > a:not(.btn) { margin: 0 .6rem; }
 td .actions { flex-wrap: nowrap; }
+td .actions .hint { white-space: nowrap; }
 .actions .btn, td .btn { min-height: var(--button-height-small); padding: 0 .95rem; font-size: var(--size-small); }
 .form-actions, .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
 .form-actions .btn { min-height: var(--button-height-large); padding: 0 1.5rem; }

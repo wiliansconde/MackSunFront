@@ -1,6 +1,8 @@
 {
   "routes": [
     { "route": "/wiki", "redirect": "/pages/wiki/index.html", "statusCode": 301 },
+    { "route": "/privacy-policy.html", "redirect": "/privacy.html", "statusCode": 301 },
+    { "route": "/terms-of-use.html", "redirect": "/terms.html", "statusCode": 301 },
     { "route": "/version.json", "headers": { "Cache-Control": "no-store" } }
   ],
   "globalHeaders": {

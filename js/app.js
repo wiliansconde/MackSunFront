@@ -10,8 +10,9 @@ async function open() {
     if (!startWatching()) return;
     renderFrame(page);
     const main = document.querySelector('main');
-    const message = page !== 'login' && pendingNotice()?.message;
-    if (message) toast(message);
+    // Com returnTo, o recado e do login. Quem desistiu de entrar nao precisa mais dele.
+    const notice = page !== 'login' && pendingNotice();
+    if (notice?.message && !notice.returnTo) toast(notice.message);
     if (isAdminPage(page)) {
         if (role() !== 'ADMINISTRATOR') {
             main.replaceChildren(card('small', heading('Administration'), text('Only people with the Administrator profile can open this page.')));
