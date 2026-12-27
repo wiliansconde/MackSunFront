@@ -54,8 +54,8 @@ td .actions .hint { white-space: nowrap; }
 .header :focus-visible { outline-color: var(--on-dark); }
 .footer { padding: 2.25rem 2rem 1.75rem; background: var(--footer); color: var(--on-dark); }
 .footer-content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem; max-width: 1116px; margin: 0 auto; }
-.footer-links { display: grid; gap: .15rem; }
-.footer-links a { padding: .25rem 0; color: var(--on-dark); font-size: .9375rem; font-weight: 400; text-decoration: none; }
+.footer-links { display: grid; gap: 0; }
+.footer-links a { padding: .15rem 0; color: var(--on-dark); font-size: .9375rem; font-weight: 400; text-decoration: none; }
 .footer-links a:hover { text-decoration: underline; }
 .footer-logos { display: flex; align-items: center; gap: 1.75rem; }
 .footer-logos img { height: 3.75rem; object-fit: cover; }      /* a imagem da CAPES tem margem preta em cima e embaixo */

@@ -20,24 +20,6 @@ function saveFile(name, content) {
     toast(`${name} saved.`);
 }
 
-/** Descricao do conjunto de dados para os buscadores. So de instrumento com dado publicado. */
-function dataset(item) {
-    const url = `https://www.macksun.org/pages/wiki/telescopios.html?instrument=${encodeURIComponent(item.instrument)}`;
-    return {
-        '@context': 'https://schema.org', '@type': 'Dataset',
-        name: `${item.instrument} solar data${item.frequency ? ` at ${item.frequency}` : ''}`,
-        description: `${item.fullName}. ${item.summary}`,
-        url,
-        creator: item.institution ? { '@type': 'Organization', name: item.institution } : undefined,
-        includedInDataCatalog: { '@type': 'DataCatalog', '@id': 'https://www.macksun.org/#catalog', name: 'MackSun Solar Data Portal', url: 'https://www.macksun.org/' },
-        isAccessibleForFree: true,
-        license: item.license || undefined,
-        citation: item.citation || undefined,
-        temporalCoverage: `${item.firstDay}/${item.lastDay}`,
-        spatialCoverage: item.location ? { '@type': 'Place', name: item.location } : undefined
-    };
-}
-
 const daysOf = instrument => `dias_${instrument}`;
 
 /** Leva ao lugar pedido no link. Os calendarios chegam depois e empurram a pagina: ela volta ao lugar ate a pessoa mexer. */
@@ -68,7 +50,6 @@ const shortcuts = ({ instrument, firstDay }) => (firstDay ? [link('Columns of th
 /** part=days leva ao calendario do instrumento. */
 export default async function render({ instrument, part }) {
     const items = await loadInstruments();
-    document.head.append(node('script', { type: 'application/ld+json', textContent: JSON.stringify(items.filter(({ firstDay }) => firstDay).map(dataset)) }));
     const hash = decodeURIComponent(window.location.hash.slice(1));
     const wanted = instrument || hash.replace(/-days$/, '');
     const days = part === 'days' || hash.endsWith('-days');

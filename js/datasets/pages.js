@@ -1,0 +1,171 @@
+/* As paginas de dataset, feitas para os buscadores: HTML simples, com todo o texto na pagina.
+   Funcoes que so montam texto, para servir ao gerador diario e ao navegador. */
+const SITE = 'https://www.macksun.org';
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const OPEN_YEARS = 3;
+const MAIN_COLUMNS = 12;
+const CENTER = { '@type': 'Organization', name: 'CRAAM, Universidade Presbiteriana Mackenzie', url: 'https://www.mackenzie.br/craam' };
+
+const e = value => String(value ?? '').replace(/[&<>"]/g, sign => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[sign]);
+const unique = list => [...new Set(list)];
+const plural = (count, name) => `${count.toLocaleString('en-US')} ${name}${count === 1 ? '' : 's'}`;
+const listOf = names => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+
+export const slugOf = ({ instrument }) => instrument.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+export const pathOf = item => `/datasets/${slugOf(item)}/`;
+const nameOf = item => `${item.instrument} solar data${item.frequency ? ` at ${item.frequency}` : ''}`;
+const firstDay = ({ days }) => days[0].day;
+const lastDay = ({ days }) => days.at(-1).day;
+const formatsOf = item => unique(item.resolutions.flatMap(({ formats }) => formats).map(format => format.replace('FITS_MAP', 'FITS')));
+const textFormats = item => listOf(formatsOf(item).filter(format => format !== 'PNG'));
+
+const cadence = label => label.split('_')[0].replace(/(\d)([a-z])/, '$1 $2');
+const originOf = label => label.split('_')[1] || '';
+/** "Science data|1s_derived" vira "1 s derived". */
+function fileText(name) {
+    const [group, label] = name.split('|');
+    if (label === 'map') return group.toLowerCase();
+    return group === 'Science data' ? `${cadence(label)} ${originOf(label)}` : `${cadence(label)} ${group.toLowerCase()}`;
+}
+
+/** O resumo da pagina, com o que se pesquisa: nome, assunto, frequencia, periodo e formato. */
+const summary = item => `${item.fullName} (${item.instrument}). ${item.summary} ${plural(item.days.length, 'day')} with data from ${firstDay(item)} to ${lastDay(item)}, in ${textFormats(item)}, free to download.`;
+const short = item => `${item.fullName} (${item.instrument}): solar data${item.frequency ? ` at ${item.frequency}` : ''}, ${firstDay(item).slice(0, 4)} to ${lastDay(item).slice(0, 4)}, free in ${textFormats(item)}.`;
+const paragraphs = item => (item.description || '').split(/\n\s*\n/).map(text => text.trim()).filter(Boolean);
+
+function yearsOf({ days }) {
+    const years = new Map();
+    days.forEach(entry => years.set(entry.day.slice(0, 4), [...(years.get(entry.day.slice(0, 4)) || []), entry]));
+    return [...years].reverse();
+}
+
+const facts = rows => `<table class="facts">${rows.filter(([, value]) => value).map(([name, value]) => `<tr><th scope="row">${name}</th><td>${e(value)}</td></tr>`).join('')}</table>`;
+const table = (head, rows) => `<div class="wide"><table><thead><tr>${head.map(name => `<th scope="col">${name}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(value => `<td>${e(value)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const crumbs = names => ({ '@type': 'BreadcrumbList', itemListElement: names.map(([name, path], index) => ({ '@type': 'ListItem', position: index + 1, name, item: SITE + path })) });
+
+// A lista
+
+export function listPage(items) {
+    const places = unique(items.map(({ location }) => location).filter(Boolean));
+    const frequencies = listOf(items.map(({ frequency }) => frequency).filter(Boolean));
+    const about = `Solar observations by ${listOf(items.map(({ instrument }) => instrument))}: ${frequencies}. Free files in FITS and CSV for research on solar flares.`;
+    return {
+        path: '/datasets/', title: 'Solar Radio Datasets in FITS and CSV | MackSun', description: about,
+        data: { '@context': 'https://schema.org', '@graph': [
+            { '@type': 'DataCatalog', '@id': `${SITE}/#catalog`, name: 'MackSun Solar Data Portal', url: `${SITE}/datasets/`, description: about, publisher: CENTER, isAccessibleForFree: true,
+                spatialCoverage: places.map(name => ({ '@type': 'Place', name })), dataset: items.map(item => ({ '@id': SITE + pathOf(item) })) },
+            crumbs([['MackSun', '/'], ['Datasets', '/datasets/']])] },
+        body: `<h1>Solar datasets</h1>
+<p>Observations of the Sun by ${plural(items.length, 'ground-based telescope')}, at ${e(frequencies)}. The files are in FITS and CSV, free to download.</p>
+${items.map(item => `<section id="${slugOf(item)}">
+<h2><a href="${pathOf(item)}">${e(nameOf(item))}</a></h2>
+<p>${e(summary(item))}</p>
+${facts([['Resolutions', unique(item.resolutions.filter(({ group }) => group === 'Science data').map(({ label }) => cadence(label))).join(', ')], ['Formats', formatsOf(item).join(', ')], ['Location', item.location]])}
+<p class="years">${yearsOf(item).map(([year, days]) => `<a href="${pathOf(item)}#${year}">${year} (${days.length})</a>`).join(' ')}</p>
+</section>`).join('\n')}`
+    };
+}
+
+// A pagina de um instrumento
+
+function monthRow(item, month, days) {
+    const size = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).getUTCDate();
+    const cells = Array.from({ length: 31 }, (_, index) => {
+        const number = index + 1;
+        const found = days.get(`${month}-${String(number).padStart(2, '0')}`);
+        if (!found) return number > size ? '<td class="none"></td>' : '<td></td>';
+        const address = `/download-data.html?${new URLSearchParams({ instrument: item.instrument, day: found.day, until: found.day })}`;
+        return `<td><a rel="nofollow" href="${e(address)}" title="${e(`${item.instrument} ${found.day}: ${found.resolutions.map(fileText).join(', ')}`)}">${number}</a></td>`;
+    });
+    return `<tr><th scope="row">${MONTHS[Number(month.slice(5)) - 1]}</th>${cells.join('')}</tr>`;
+}
+
+function yearSection(item, [year, entries], index) {
+    const days = new Map(entries.map(entry => [entry.day, entry]));
+    const months = unique(entries.map(({ day }) => day.slice(0, 7)));
+    const files = item.resolutions.map(({ group, label }) => `${group}|${label}`).filter(name => entries.some(({ resolutions }) => resolutions.includes(name)));
+    return `<details id="${year}"${index < OPEN_YEARS ? ' open' : ''}><summary><h3>${e(item.instrument)} data of ${year}</h3> <span>${plural(entries.length, 'day')}</span></summary>
+<div class="wide"><table class="days"><thead><tr><th scope="col">Month</th>${Array.from({ length: 31 }, (_, day) => `<th scope="col">${day + 1}</th>`).join('')}</tr></thead><tbody>${months.map(month => monthRow(item, month, days)).join('')}</tbody></table></div>
+<p>${e(item.instrument)} files of ${year}: ${e(files.map(fileText).join(', '))}.</p></details>`;
+}
+
+function datasetOf(item, columns) {
+    const text = [item.summary, ...paragraphs(item), item.dataNotes].filter(Boolean).join(' ');
+    return {
+        '@type': 'Dataset', '@id': SITE + pathOf(item), name: nameOf(item), alternateName: unique([item.instrument, item.fullName]),
+        description: text.length < 50 ? summary(item) : text.slice(0, 4900), url: SITE + pathOf(item),
+        keywords: ['Sun', 'solar flares', 'solar radio astronomy', 'solar physics', 'time series', item.instrument, item.frequency, ...formatsOf(item)].filter(Boolean),
+        isAccessibleForFree: true, license: item.license || undefined, citation: [item.citation, item.citationUrl].filter(Boolean).join(' ') || undefined,
+        temporalCoverage: `${firstDay(item)}/${lastDay(item)}`, spatialCoverage: item.location ? { '@type': 'Place', name: item.location } : undefined,
+        creator: item.institution ? { '@type': 'Organization', name: item.institution } : CENTER, publisher: CENTER, measurementTechnique: item.fullName,
+        variableMeasured: columns.map(({ name, units, description }) => ({ '@type': 'PropertyValue', name, unitText: units[0] || undefined, description: description || undefined })),
+        includedInDataCatalog: { '@type': 'DataCatalog', '@id': `${SITE}/#catalog`, name: 'MackSun Solar Data Portal', url: `${SITE}/datasets/` }
+    };
+}
+
+export function instrumentPage(item, items) {
+    const { instrument } = item;
+    const query = new URLSearchParams({ instrument });
+    const columns = [...new Map([...item.columns].reverse().map(column => [column.name, column])).values()].reverse().slice(0, MAIN_COLUMNS);
+    const others = items.filter(other => other.instrument !== instrument);
+    return {
+        path: pathOf(item), title: `${nameOf(item)}, ${firstDay(item).slice(0, 4)} to ${lastDay(item).slice(0, 4)} | MackSun`, description: short(item),
+        data: { '@context': 'https://schema.org', '@graph': [datasetOf(item, columns), crumbs([['MackSun', '/'], ['Datasets', '/datasets/'], [nameOf(item), pathOf(item)]])] },
+        body: `<p class="crumbs"><a href="/datasets/">Datasets</a> / ${e(instrument)}</p>
+<h1>${e(nameOf(item))}</h1>
+<p>${e(summary(item))}</p>
+${paragraphs(item).map(text => `<p>${e(text)}</p>`).join('\n')}
+${item.dataNotes ? `<p><strong>Before using.</strong> ${e(item.dataNotes)}</p>` : ''}
+${facts([['Telescope', item.fullName], ['Frequencies', item.frequency], ['Period', `${firstDay(item)} to ${lastDay(item)}`], ['Location', item.location], ['Institution', item.institution], ['Access', 'Free. Some resolutions need a free account or a profile.'], ['License', item.license]])}
+<p><a href="/download-data.html?${e(query)}"><strong>Download ${e(instrument)} data</strong></a> · <a href="#days">Days with data</a></p>
+<h2>Files</h2>
+${table(['Data', 'Resolution', 'Formats', 'Content'], item.resolutions.map(({ group, label, formats, description }) => [group, label === 'map' ? 'One image per scan' : `${cadence(label)} ${originOf(label)}`, unique(formats.map(format => format.replace('FITS_MAP', 'FITS'))).join(', '), description]))}
+${columns.length ? `<h2>What is measured</h2>
+${table(['Column', 'Unit', 'Description'], columns.map(({ name, units, description }) => [name, units.join(', ') || '-', description]))}
+<p><a href="/pages/wiki/arquivos-telescopios.html?${e(query)}">All columns of the ${e(instrument)} files</a> · <a href="/pages/wiki/index.html?${e(query)}">Python examples</a></p>` : ''}
+${item.citation ? `<h2>How to cite</h2>
+<p>${e(item.citation)}${item.citationUrl ? ` <a href="${e(item.citationUrl)}">${e(item.citationUrl)}</a>` : ''}</p>` : ''}
+<h2 id="days">Days with ${e(instrument)} data</h2>
+<p class="years">${yearsOf(item).map(([year]) => `<a href="#${year}">${year}</a>`).join(' ')}</p>
+${yearsOf(item).map((year, index) => yearSection(item, year, index)).join('\n')}
+${others.length ? `<h2>Other datasets</h2>
+<p>${others.map(other => `<a href="${pathOf(other)}">${e(nameOf(other))}</a>`).join(' · ')}</p>` : ''}`
+    };
+}
+
+// O documento
+
+export function documentOf({ path, title, description, data, body }) {
+    const [name, about, url] = [e(title), e(description), SITE + path];
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${name}</title>
+<meta name="description" content="${about}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MackSun">
+<meta property="og:title" content="${name}">
+<meta property="og:description" content="${about}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/assets/img/solar-data-macksun.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/datasets.css">
+<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+<script src="/js/const.js" defer></script>
+<script type="module" src="/js/datasets/refresh.js"></script>
+</head>
+<body>
+<header><nav aria-label="Main"><a href="/"><img src="/assets/img/logoMackenzie.png" alt="MackSun, home page"></a><a href="/download-data.html">Download Data</a><a href="/pages/wiki/telescopios.html">Instruments</a><a href="/datasets/">Datasets</a></nav></header>
+<main>
+${body}
+</main>
+<footer>MackSun, solar data portal of CRAAM, Universidade Presbiteriana Mackenzie. <a href="/about.html">About</a> · <a href="/terms.html">Terms of Use</a> · <a href="/contact-and-support.html">Contact</a></footer>
+</body>
+</html>
+`;
+}

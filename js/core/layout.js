@@ -6,7 +6,7 @@ import { askLogin, logOut, role, user } from './session.js';
 import { html, link, linkButton, node, press } from './ui.js';
 
 const MAIN_MENU = [['Download Data', 'download-data'], ['Solar Flares', 'solar-flares'], ['Instruments', 'instruments'], ['Documentation', 'documentation'], ['About', 'about']];
-const FOOTER_MENU = [['About', 'about'], ['Download Data', 'download-data'], ['Documentation', 'documentation'], ['Terms of Use', 'terms'], ['Privacy Policy', 'privacy'], ['Contact and Support', 'contact']];
+const FOOTER_MENU = [['About', 'about'], ['Download Data', 'download-data'], ['Documentation', 'documentation'], ['Datasets', 'datasets'], ['Terms of Use', 'terms'], ['Privacy Policy', 'privacy'], ['Contact and Support', 'contact']];
 const LOGOS = [['logo-m-mackenzie.png', 'Mackenzie University', 60], ['logo-linea.webp', 'LIneA', 80], ['logo-capes.jpg', 'CAPES', 150]];
 
 /** Os grupos do menu e da pagina inicial da administracao. waiting: o numero de /admin/pending que espera uma decisao. */

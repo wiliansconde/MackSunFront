@@ -7,6 +7,7 @@ const ROUTES = {
     columns: '/pages/wiki/arquivos-telescopios.html',
     documentation: '/pages/wiki/documentation.html',
     'code-examples': '/pages/wiki/index.html',
+    datasets: '/datasets/',
     'how-to-download': '/pages/wiki/como-exportar.html',
     about: '/about.html',
     contact: '/contact-and-support.html',
