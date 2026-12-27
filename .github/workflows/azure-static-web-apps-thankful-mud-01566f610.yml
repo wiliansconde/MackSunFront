@@ -1,4 +1,4 @@
-name: Azure Static Web Apps CI/CD
+name: Azure Static Web Apps CI/CD (homolog)
 
 on:
   push:
@@ -8,6 +8,10 @@ on:
     types: [opened, synchronize, reopened, closed]
     branches:
       - homolog
+
+# O que muda entre homolog e producao fica aqui, fora do codigo.
+env:
+  BACK_URL: https://macksunback-homolog-gudrh8fadhfwewbp.westus2-01.azurewebsites.net/
 
 jobs:
   build_and_deploy_job:
@@ -19,6 +23,23 @@ jobs:
         with:
           submodules: true
           lfs: false
+      - name: Apontar para o back de homolog e ficar fora dos buscadores
+        run: |
+          set -e
+          echo "const BASE_URL = '${BACK_URL}';" > js/const.js
+          jq '.globalHeaders["X-Robots-Tag"] = "noindex, nofollow"' staticwebapp.config.json > novo.json
+          mv novo.json staticwebapp.config.json
+          cat js/const.js
+          grep -q homolog js/const.js
+      - name: Gerar o version.json
+        run: |
+          jq -n --arg environment homolog --arg commit "${GITHUB_SHA::7}" --arg message "$(git log -1 --format=%s)" --arg published "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg back "$(grep -o "https://[^']*" js/const.js)" '$ARGS.named' > version.json
+          cat version.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gerar as paginas de dataset
+        run: node js/datasets/generate.mjs "$BACK_URL" https://thankful-mud-01566f610.5.azurestaticapps.net
       - name: Build And Deploy
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
