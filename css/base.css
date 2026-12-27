@@ -1,6 +1,8 @@
 /* 2. O basico de cada elemento, sem classe. */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { color-scheme: light; }
+/* O cabecalho fixo tem 4rem: o que a pagina rola ate ver para abaixo dele. No campo com erro, sobra lugar para o rotulo e a dica */
+html { color-scheme: light; scroll-padding-top: 5rem; }
+input, select, textarea { scroll-margin-top: 4rem; }
 body { min-height: 100vh; overflow-x: clip; background: var(--surface); color: var(--text); font-family: var(--font); }
 [hidden] { display: none !important; }
 
