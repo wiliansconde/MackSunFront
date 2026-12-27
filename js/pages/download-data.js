@@ -119,7 +119,11 @@ function draw() {
     showPeriod();
 }
 
+/** A busca fica no endereco: voltar, recarregar ou mandar o link abre com ela feita. */
+const keep = values => history.replaceState(null, '', Object.keys(values).length ? withQuery(window.location.pathname, values) : window.location.pathname);
+
 function clear() {
+    keep({});
     Object.assign(period, { from: '', to: '' });
     format = 'FITS';
     choice = firstChoice();
@@ -137,10 +141,11 @@ function isPeriodRight() {
 
 async function search(button) {
     if (!isPeriodRight()) return;
+    keep({ instrument: choice.instrument, data: `${choice.group}|${choice.label}`, day: period.from, until: period.to, format });
     await busy(button, () => result.search({ ...choice, formats: FORMATS[format], startDate: period.from, endDate: period.to }));
 }
 
-/** O link do calendario ou de um flare traz o instrumento e os dias. A pagina abre com a busca feita. */
+/** O link do calendario traz o instrumento e os dias. O da busca traz tambem a resolucao e o formato. A pagina abre com a busca feita. */
 function searchLinked({ instrument, day, until }) {
     if (!day) return;
     if (choice?.instrument !== instrument) {
@@ -154,7 +159,9 @@ function searchLinked({ instrument, day, until }) {
 }
 
 export default async function render(linked) {
-    choice = linked.instrument && { instrument: linked.instrument };
+    const [group, label] = (linked.data || '').split('|');
+    choice = linked.instrument && { instrument: linked.instrument, group, label };
+    if (Object.hasOwn(FORMATS, linked.format || '')) format = linked.format;
     await loadCatalog();
     setTimeout(() => { draw(); searchLinked(linked); });
     return [node('div', { id: 'busca' }), result.place, card('strip', node('p', {}, node('strong', { textContent: 'Need a specific data structure? ' }),

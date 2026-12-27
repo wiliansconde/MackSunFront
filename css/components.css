@@ -78,7 +78,7 @@ td .actions .hint { white-space: nowrap; }
 .side-nav button[aria-current=true] { border-left-color: var(--brand); background: var(--surface-soft); font-weight: bold; }
 .with-index { display: grid; grid-template-columns: 13rem minmax(0, 1fr); align-items: start; gap: 2.5rem; }
 .with-index.is-nested { grid-template-columns: minmax(0, 1fr); }
-.index-part { scroll-margin-top: 5rem; }
+.index-part, #resultado { scroll-margin-top: 5rem; }
 .index-part + .index-part { margin-top: 2.25rem; padding-top: 2.25rem; border-top: 1px solid var(--line); }
 .index-part > * + * { margin-top: .9rem; }
 .index-part > h3 { margin-top: 1.5rem; }
@@ -135,13 +135,14 @@ td .actions .hint { white-space: nowrap; }
 .field.half { display: grid; grid-row: span 4; grid-template-rows: subgrid; grid-column: auto; row-gap: 0; }
 .field.half > * { grid-row: 3; }
 .field.half > label { grid-row: 1; }
-.field.half > .hint { grid-row: 2; }
+.field.half > .hint { grid-row: 2; margin-bottom: 0; }
 .field.half > .field-error { grid-row: 4; }
 .field label, legend { font-weight: bold; }
 .field label { font-size: .9375rem; }
 :is(label, legend) b { color: var(--danger); }
 .field label + :is(input, select, textarea, .password, .campo_data) { margin-top: .35rem; }
 .field .hint { margin: .1rem 0 .35rem; }
+.field.half > .hint ~ :is(input, select, .campo_data) { margin-top: .35rem; }
 .card .field-error, .field-error { margin-top: .3rem; color: var(--danger); font-size: .9rem; font-weight: bold; }
 .field-error::before { content: "!" / ""; display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; margin-right: .4rem; border-radius: 50%; background: var(--danger); color: var(--on-dark); font-size: .8rem; }
 .password { position: relative; }

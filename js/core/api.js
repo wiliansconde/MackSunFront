@@ -25,7 +25,7 @@ export async function call(path, { method = 'GET', body, type } = {}) {
     const answer = await response.json().catch(() => ({}));
     if (!response.ok || answer.success === false) {
         const reason = response.status === 403 ? 'Your profile does not open this. Log in again if it changed.' : 'The server did not answer. Try again.';
-        throw Object.assign(new Error(answer.message || reason), { status: response.status });
+        throw Object.assign(new Error(answer.message || reason), { status: response.status, field: answer.data?.field });
     }
     return answer.data;
 }
