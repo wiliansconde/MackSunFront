@@ -9,6 +9,7 @@ const ROUTES = {
     'code-examples': '/pages/wiki/index.html',
     datasets: '/datasets/',
     'how-to-download': '/pages/wiki/como-exportar.html',
+    help: '/help.html',
     about: '/about.html',
     contact: '/contact-and-support.html',
     terms: '/terms.html',

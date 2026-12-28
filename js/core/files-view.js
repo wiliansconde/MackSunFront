@@ -1,12 +1,20 @@
 import { MAPS, SERIES, milliseconds, productText } from './labels.js';
 import { link, node, press } from './ui.js';
 
+/** As escolhas de dado como botoes, na previa do cadastro. */
+const buttonsIn = id => (keys, chosen, open) => document.getElementById(id).replaceChildren(...keys.map(key => {
+    const button = press(productText(key), () => open(key));
+    button.setAttribute('aria-pressed', String(key === chosen));
+    return button;
+}));
+
 /**
  * O conteudo dos arquivos de um instrumento.
  * prefix: o comeco dos ids, porque a previa mostra a mesma pagina dentro do cadastro. wanted: grupo|resolucao.
  * item: { instrument, resolutions, layouts, columns, notes, examples, codes }.
+ * showChoices(produtos, aberto, abrir): onde ficam as escolhas de dado. Sem ela, botoes em cima da pagina.
  */
-export function renderFilesPage(prefix, item, wanted) {
+export function renderFilesPage(prefix, item, wanted, showChoices = buttonsIn(`${prefix}_resolucao`)) {
     const part = name => document.getElementById(`${prefix}_${name}`);
     const { columns: all, notes, layouts } = item;
     const columns = all.filter(({ removed, kind }) => !removed && kind === 'column');
@@ -16,16 +24,14 @@ export function renderFilesPage(prefix, item, wanted) {
     const products = item.resolutions.filter(entry => layouts.some(layout => layout.resolutions.includes(keyOf(entry))))
         .sort((a, b) => (a.group === SERIES ? 0 : 1) - (b.group === SERIES ? 0 : 1) || milliseconds(a.label) - milliseconds(b.label));
     if (!products.length) {
+        showChoices([]);
+        part('codigos').replaceChildren();
         part('arquivos').replaceChildren(node('p', { className: 'notice', textContent: 'The columns appear here after the first files are sent to the portal.' }));
         return;
     }
     const chosenKey = [wanted, `${SERIES}|1s_derived`, keyOf(products.at(-1))].find(key => products.some(entry => keyOf(entry) === key));
     const product = products.find(entry => keyOf(entry) === chosenKey);
-    part('resolucao').replaceChildren(...products.map(entry => {
-        const button = press(productText(keyOf(entry)), () => renderFilesPage(prefix, item, keyOf(entry)));
-        button.setAttribute('aria-pressed', String(entry === product));
-        return button;
-    }));
+    showChoices(products.map(keyOf), chosenKey, key => renderFilesPage(prefix, item, key, showChoices));
     /** O periodo escrito pelo administrador vale no lugar do medido. */
     const explained = ({ description, when, period: measured }) => {
         const text = when || measured;

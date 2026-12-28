@@ -2,17 +2,14 @@
  * How to download: dois prints da tela, com os blocos numerados, e a explicacao de cada numero ao lado.
  * Os prints e as posicoes dos blocos saem do atualiza_guia.py, que fica fora do site. Rodar quando a tela de Download Data mudar.
  */
-import { loadInstruments } from '../core/api.js';
 import { loadCodes } from '../core/codes.js';
-import { originOf } from '../core/labels.js';
-import { answer, card, copyText, dataTable, heading, link, linkButton, node, press, text } from '../core/ui.js';
+import { card, copyText, dataTable, heading, link, linkButton, node, press, text } from '../core/ui.js';
 import { SCREENS } from './guide-screens.js';
-import { DOWNLOAD_HELP, guideTable } from './download-help.js';
+import { guideTable } from './download-help.js';
 
 const PLACES = { 1: 'at-corner', 2: 'at-corner', 3: 'at-corner', 4: 'at-top', 5: 'at-bottom', 6: 'at-top', 7: 'at-top' };
 const FILE_NAME = 'POEMAS_derived_1s_20130616_FITS_c145201646e7.fits.zip';
 const NAME_PARTS = [['POEMAS', 'Instrument.'], ['derived_1s', 'Derived data, one value per second.'], ['20130616', 'Day, in UTC.'], ['FITS', 'Format.'], ['c145201646e7', 'Version of the file. It changes if the day is processed again.']];
-const PROFILES = [['Visitor, without an account', '1 s, solar maps and metadata', '30'], ['Solar Physicist', 'Also 100 ms', '30'], ['CRAAM Researcher', 'All resolutions', '90']];
 const MANY_FILES = 'from urllib.request import urlretrieve\n\nfor url in open("urls.txt").read().split():\n    urlretrieve(url, url.rsplit("/", 1)[1])';
 
 const strong = value => node('strong', { textContent: value });
@@ -63,22 +60,11 @@ const openTheFile = reader => [node('h2', { textContent: 'Open the file' }), nod
         list(['What each column means, and its unit: ', link('Columns and file format', 'columns'), '.'], ['FITS and plots, on your computer or in Google Colab: ', link('Code examples', 'code-examples'), '.'])),
     reader ? code(reader) : link('Code examples', 'code-examples'))];
 
-function questions(names) {
-    const derived = names.map(item => [item.instrument, item.resolutions.find(({ label }) => originOf(label) === 'Derived')]).filter(([, found]) => found);
-    return [node('h2', { textContent: 'Questions' }), node('div', { className: 'guide-answers' },
-        answer('What does each profile open?', dataTable('What each profile opens', [{ text: 'Profile', cell: ([name]) => strong(name) }, { text: 'What it opens', cell: ([, opens]) => opens }, { text: 'Days', cell: ([, , days]) => days }], PROFILES),
-            node('p', {}, link('Create an account', 'register'), ', or ', link('ask for another profile', 'request-upgrade'), '.')),
-        answer('How are the derived data calculated?', list(...derived.map(([name, { description }]) => [strong(`${name}: `), `${description.replace(/\.$/, '')}.`]))),
-        answer('Why is the same resolution in Native and in Derived?', 'In some years the telescope recorded it. In others, it was calculated.', 'The way each telescope records changed over the years, so each native resolution exists only in part of the dates.'),
-        ...DOWNLOAD_HELP.know.map(([question, value]) => answer(question, value)),
-        answer('A value is empty in the file', 'There was no valid sample at that moment. MackSun does not invent values.'),
-        answer('How do I cite the data?', node('p', {}, 'Each telescope has its reference in ', link('Instruments', 'instruments'), ', with Copy citation and BibTeX.')),
-        answer('I need something that is not here', node('p', {}, 'Write to us, in ', link('Contact and Support', 'contact'), ', with the instrument, the period and what you need.')))];
-}
+const moreHelp = () => node('p', { className: 'guide-more' }, 'Do you have a question about the search, the files or your account? See ', link('Help', 'help'), '.');
 
 export default async function render() {
-    const [names, codes] = await Promise.all([loadInstruments(), loadCodes()]);
+    const codes = await loadCodes();
     return card('', heading('How to download', { action: linkButton('Go to Download Data', 'download-data', 'primary') }),
         text('From the choice of the data to the file open on your computer. The numbers in the pictures are the numbers in the text.', 'intro'),
-        chooseTheData(), getTheFiles(), ...openTheFile(codes.find(({ format }) => format === 'CSV')?.code), ...questions(names));
+        chooseTheData(), getTheFiles(), ...openTheFile(codes.find(({ format }) => format === 'CSV')?.code), moreHelp());
 }
