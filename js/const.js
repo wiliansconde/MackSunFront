@@ -1,1 +1,1 @@
-const BASE_URL = 'https://macksunback1.azurewebsites.net/';
+const BASE_URL = 'https://macksun-back-prod.azurewebsites.net/';

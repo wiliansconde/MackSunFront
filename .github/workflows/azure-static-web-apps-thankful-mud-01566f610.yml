@@ -11,7 +11,7 @@ on:
 
 # O que muda entre homolog e producao fica aqui, fora do codigo.
 env:
-  BACK_URL: https://macksunback-homolog-gudrh8fadhfwewbp.westus2-01.azurewebsites.net/
+  BACK_URL: https://macksun-back-homolog.azurewebsites.net/
 
 jobs:
   build_and_deploy_job:
