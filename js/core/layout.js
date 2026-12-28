@@ -7,6 +7,7 @@ import { html, link, linkButton, node, press } from './ui.js';
 
 const MAIN_MENU = [['Download Data', 'download-data'], ['Solar Flares', 'solar-flares'], ['Instruments', 'instruments'], ['Documentation', 'documentation'], ['About', 'about']];
 const FOOTER_MENU = [['About', 'about'], ['Download Data', 'download-data'], ['Documentation', 'documentation'], ['Datasets', 'datasets'], ['Terms of Use', 'terms'], ['Privacy Policy', 'privacy'], ['Contact and Support', 'contact']];
+export const ADMIN_NAME = 'Portal Admin';
 const LOGOS = [['logo-m-mackenzie.png', 'Mackenzie University', 60], ['logo-linea.webp', 'LIneA', 80], ['logo-capes.jpg', 'CAPES', 150]];
 
 /** Os grupos do menu e da pagina inicial da administracao. waiting: o numero de /admin/pending que espera uma decisao. */
@@ -33,18 +34,25 @@ const ACCOUNT = [['', [
     { page: 'request-upgrade', name: 'Ask for another profile', offer: () => role() !== 'ADMINISTRATOR' }]]];
 /** As areas com menu lateral. Incluir uma pagina aqui basta para ela aparecer no menu. */
 const AREAS = [
-    { name: 'Administration', groups: ADMIN_GROUPS },
+    { name: ADMIN_NAME, groups: ADMIN_GROUPS },
     { name: 'Documentation', groups: [['', [{ page: 'documentation', name: 'Overview' }, ...DOCUMENTATION]]] },
     { name: 'My account', groups: ACCOUNT }
 ];
 
 const menuPage = page => (page === 'edit-code' ? 'admin-codes' : page);
 const areaOf = page => AREAS.find(({ groups }) => groups.some(([, items]) => items.some(item => item.page === menuPage(page))));
-export const isAdminPage = page => areaOf(page)?.name === 'Administration';
+export const isAdminPage = page => areaOf(page)?.name === ADMIN_NAME;
 export const iconOf = page => html(`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AREA_ICONS[page]}</svg>`).firstElementChild;
 
 /** O cartao de uma pagina, na abertura da area dela. */
 export const itemCard = item => node('a', { href: urlOf(item.page) }, iconOf(item.page), node('span', {}, node('strong', { textContent: item.name }), node('small', { textContent: item.about })));
+
+/** So o administrador ve: a engrenagem e o fundo cinza separam do que e de todos. */
+function adminLink() {
+    const element = link('', 'administration', 'nav-link nav-admin');
+    element.append(iconOf('portal-admin'), ADMIN_NAME);
+    return element;
+}
 
 const current = (element, open) => { if (open) element.setAttribute('aria-current', 'page'); return element; };
 
@@ -54,8 +62,8 @@ function header(page) {
     const person = user();
     const login = link('Log in', 'login', 'nav-link');
     login.addEventListener('click', () => { if (page !== 'login') askLogin(''); });
-    const account = person ? [role() === 'ADMINISTRATOR' && item(['Administration', 'administration']),
-        current(link(person.fullName || person.username, 'my-profile', 'nav-link'), area === 'My account'), press('Log out', logOut, 'header')]
+    const account = person ? [role() === 'ADMINISTRATOR' && current(adminLink(), area === ADMIN_NAME),
+        current(link(person.fullName || person.username, 'my-profile', 'nav-link nav-person'), area === 'My account'), press('Log out', logOut, 'header')]
         : [current(login, page === 'login'), linkButton('Create account', 'register', 'header')];
     const menu = node('nav', { className: 'header-menu', id: 'main_menu' }, node('div', { className: 'header-links' }, ...MAIN_MENU.map(item)), node('div', { className: 'header-links' }, ...account));
     menu.setAttribute('aria-label', 'Main');

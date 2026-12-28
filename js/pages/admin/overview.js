@@ -1,5 +1,5 @@
 import { call } from '../../core/api.js';
-import { ADMIN_GROUPS, itemCard } from '../../core/layout.js';
+import { ADMIN_GROUPS, ADMIN_NAME, itemCard } from '../../core/layout.js';
 import { plural } from '../../core/labels.js';
 import { go } from '../../core/routes.js';
 import { card, heading, link, node, part, press, text } from '../../core/ui.js';
@@ -23,7 +23,7 @@ export default async function render() {
         ...instruments.filter(({ registered }) => !registered).map(({ instrument }) => [`${instrument} arrived from the pipeline and is not registered yet.`, 'Open Instruments', 'admin-instruments']),
         ...instruments.filter(({ registered, toExplain }) => registered && toExplain).map(({ instrument, toExplain }) => [`${instrument}: ${plural(toExplain, 'field')} without an explanation.`, 'Open Instruments', 'admin-instruments']),
         ...(pending.failedFiles ? [[`${plural(pending.failedFiles, 'original file')} failed in the pipeline.`, 'Open Processing history', 'processing']] : [])];
-    return card('', heading('Administration', { help: ADMINISTRATION_HELP }), text('What needs you, and everything you can manage in the portal.', 'intro'),
+    return card('', heading(ADMIN_NAME, { help: ADMINISTRATION_HELP }), text('What needs you, and everything you can manage in the portal.', 'intro'),
         part('Waiting for you', waiting.length ? node('div', { className: 'esperando' }, ...waiting.map(item => node('article', {}, node('strong', { textContent: pending[item.waiting] }), node('h3', { textContent: item.name }), text(item.about), press('Review', () => go(item.page)))))
             : text('Nothing is waiting for you.', 'notice notice-ok')),
         notes.length > 0 && part('Worth a look', node('ul', { className: 'list' }, ...notes.map(([what, name, page]) => node('li', {}, `${what} `, link(name, page))))),

@@ -1,5 +1,5 @@
 /* A entrada de todas as paginas. O data-page do body diz qual modulo monta o conteudo do main. */
-import { nestIndex, renderFrame, isAdminPage, refreshPending, showBackLink } from './core/layout.js';
+import { ADMIN_NAME, isAdminPage, nestIndex, refreshPending, renderFrame, showBackLink } from './core/layout.js';
 import { query } from './core/routes.js';
 import { pendingNotice, role, startWatching } from './core/session.js';
 import { card, failed, heading, text, toast } from './core/ui.js';
@@ -15,7 +15,7 @@ async function open() {
     if (notice?.message && !notice.returnTo) toast(notice.message);
     if (isAdminPage(page)) {
         if (role() !== 'ADMINISTRATOR') {
-            main.replaceChildren(card('small', heading('Administration'), text('Only people with the Administrator profile can open this page.')));
+            main.replaceChildren(card('small', heading(ADMIN_NAME), text('Only people with the Administrator profile can open this page.')));
             return;
         }
         refreshPending().catch(console.error);
