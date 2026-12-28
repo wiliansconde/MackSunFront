@@ -24,7 +24,11 @@ const daysOf = instrument => `dias_${instrument}`;
 
 /** Leva ao lugar pedido no link. Os calendarios chegam depois e empurram a pagina: ela volta ao lugar ate a pessoa mexer. */
 function goTo(id) {
-    const watcher = new ResizeObserver(() => byId(id).scrollIntoView());
+    const watcher = new ResizeObserver(() => {
+        const year = byId(id).querySelector('.is-wanted');
+        if (year) year.scrollIntoView({ block: 'center' });
+        else byId(id).scrollIntoView();
+    });
     setTimeout(() => watcher.observe(document.querySelector('main')));
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(name => window.addEventListener(name, () => watcher.disconnect(), { once: true, passive: true }));
 }
@@ -33,13 +37,13 @@ const columnsOf = instrument => withQuery('columns', { instrument, from: 'instru
 const downloadOf = instrument => withQuery('download-data', { instrument });
 
 /** As mesmas partes para todos os instrumentos. A que nao tem conteudo nao aparece. */
-function section(item) {
+function section(item, year) {
     const { instrument, citation, citationUrl, bibtex } = item;
     return [instrument,
         subpart(`sobre_${instrument}`, 'About', [instrumentAbout(item)]),
         citation && subpart(`citar_${instrument}`, 'How to cite', [instrumentCitation(item),
             node('div', { className: 'actions' }, press('Copy citation', () => copyText(`${citation} ${citationUrl || ''}`.trim(), 'Citation copied.')), bibtex && press('Download BibTeX', () => saveFile(`${instrument}.bib`, bibtex)))]),
-        subpart(daysOf(instrument), 'Days with data', [calendarOf(instrument)]),
+        subpart(daysOf(instrument), 'Days with data', [calendarOf(instrument, true, year)]),
         item.firstDay && subpart(`arquivos_${instrument}`, 'Files', [text('Search the data by period, or see what each column of the files means.'),
             node('div', { className: 'actions' }, linkButton(`Download ${instrument} data`, downloadOf(instrument)), linkButton('Columns of the files', columnsOf(instrument)))], false)];
 }
@@ -47,8 +51,8 @@ function section(item) {
 /** No menu, os atalhos que abrem outra pagina. */
 const shortcuts = ({ instrument, firstDay }) => (firstDay ? [link('Columns of the files', columnsOf(instrument), 'is-sub'), link('Download data', downloadOf(instrument), 'is-sub')] : []);
 
-/** part=days leva ao calendario do instrumento. */
-export default async function render({ instrument, part }) {
+/** part=days leva ao calendario do instrumento, com o ano de year marcado. */
+export default async function render({ instrument, part, year }) {
     const items = await loadInstruments();
     const hash = decodeURIComponent(window.location.hash.slice(1));
     const wanted = instrument || hash.replace(/-days$/, '');
@@ -56,5 +60,5 @@ export default async function render({ instrument, part }) {
     const place = items.findIndex(item => item.instrument.toLowerCase() === wanted.toLowerCase());
     if (days && items.length) goTo(daysOf(items[Math.max(0, place)].instrument));
     else if (place > 0) goTo(`parte_${place}`);
-    return card('', heading('Instruments', { help: INSTRUMENTS_HELP }), text('What each telescope observes, how to use and cite its data, and the days available.', 'intro'), withIndex(items.map(section), index => shortcuts(items[index])));
+    return card('', heading('Instruments', { help: INSTRUMENTS_HELP }), text('What each telescope observes, how to use and cite its data, and the days available.', 'intro'), withIndex(items.map((item, index) => section(item, index === place ? year : '')), index => shortcuts(items[index])));
 }

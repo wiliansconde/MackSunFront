@@ -1,24 +1,63 @@
 /* Como o cadastro de um instrumento aparece nas paginas. A previa da administracao usa as mesmas funcoes. */
-import { SERIES, cadenceList, originOf } from './labels.js';
-import { withQuery } from './routes.js';
+import { SERIES, cadenceList, originOf, plural } from './labels.js';
+import { urlOf, withQuery } from './routes.js';
 import { link, linkButton, node, outside } from './ui.js';
 
-/** O cartao da pagina inicial. */
+const CHART_FROM = 100;      // com menos dias que isso, as barras quase nao aparecem
+const DAYS_PAGE = (instrument, year) => withQuery('instruments', { instrument, part: 'days', year });
+
+/** As datas de um instrumento: [rotulo, valor]. Sem valor, a linha nao aparece. */
+const dates = rows => node('dl', { className: 'instrument-dates' }, ...rows.filter(([, value]) => value).flatMap(([name, value]) => [node('dt', { textContent: `${name}:` }), node('dd', { textContent: value })]));
+
+/** Os anos escritos embaixo das barras: todos, se couberem. Se nao, o primeiro, o ultimo e os multiplos de 5 longe deles. */
+const isWritten = (year, first, last) => last - first < 8 || year === first || year === last || (year % 5 === 0 && year - first > 2 && last - year > 2);
+
+/** Dias com dado em cada ano, do primeiro ao ultimo. A altura toda vale um ano inteiro, para comparar os instrumentos. */
+function yearsChart({ instrument, daysPerYear }) {
+    const days = new Map(daysPerYear.map(item => [item.year, item.days]));
+    const first = daysPerYear[0].year;
+    const last = daysPerYear.at(-1).year;
+    const years = Array.from({ length: last - first + 1 }, (_, index) => first + index);
+    const reading = node('strong');
+    const bar = year => {
+        const total = days.get(year) || 0;
+        const say = value => () => { reading.textContent = value; };
+        const area = node(total ? 'a' : 'span', { className: 'years-bar', onmouseenter: say(`${year}: ${total ? plural(total, 'day') : 'no data'}`), onmouseleave: say('') }, total > 0 && node('i'));
+        if (total) {
+            area.href = urlOf(DAYS_PAGE(instrument, year));
+            area.tabIndex = -1;
+            area.firstChild.style.height = `${Math.max(3, Math.min(100, total / 3.65))}%`;
+        }
+        return node('li', { className: 'years-item' }, area, isWritten(year, first, last) && node('span', { className: 'years-name', textContent: year }));
+    };
+    const drawing = node('ul', { className: `years-bars ${years.length > 12 ? 'is-long' : ''}` }, ...years.map(bar));
+    drawing.style.setProperty('--years', years.length);
+    drawing.setAttribute('aria-hidden', 'true');       // quem ouve a tela recebe a frase
+    return node('div', { className: 'years' }, node('p', {}, 'Days with data per year', reading),
+        node('p', { className: 'sr-only', textContent: daysPerYear.map(item => `${item.year}: ${plural(item.days, 'day')}`).join(', ') }), drawing);
+}
+
+/** O cartao da pagina inicial: o que e o instrumento, que dados ele tem e para onde ir. */
 export function instrumentCard(item) {
-    const page = withQuery('instruments', { instrument: item.instrument });
-    const days = link('See days with data', withQuery('instruments', { instrument: item.instrument, part: 'days' }), 'instrument-link');
-    const download = linkButton(`Download ${item.instrument} data`, withQuery('download-data', { instrument: item.instrument }));
-    const about = link(`About ${item.instrument}`, page, 'instrument-link');
+    const { instrument, firstDay, lastDay, daysPerYear = [] } = item;
+    const named = (element, name) => { element.setAttribute('aria-label', name); return element; };
+    const hasChart = daysPerYear.reduce((sum, { days }) => sum + days, 0) >= CHART_FROM;
+    const series = cadenceList(item.resolutions.filter(({ group }) => group === SERIES)).replace(/(\d) (?=m?s)/g, '$1\u00a0');
     return node('article', { className: 'instrument-card' },
-        item.photoUrl && node('span', {}, node('img', { className: 'instrument-photo', src: item.photoUrl, alt: item.photoDescription || item.instrument })),
-        node('div', { className: 'instrument-body' },
-            node('h3', { textContent: item.instrument }),
+        item.photoUrl && node('img', { className: 'instrument-photo', src: item.photoUrl, alt: item.photoDescription || instrument }),
+        node('div', { className: 'instrument-about' },
+            node('h3', { textContent: instrument }),
             node('p', { textContent: item.summary || 'No summary yet.' }),
-            node('dl', { className: 'instrument-details' },
+            node('dl', { className: 'instrument-facts' },
                 node('dt', { textContent: 'Frequencies' }), node('dd', { textContent: item.frequency || '-' }),
-                node('dt', { textContent: 'Resolutions' }), node('dd', { textContent: cadenceList(item.resolutions.filter(({ group }) => group === SERIES)).replace(/(\d) (?=m?s)/g, '$1\u00a0') || '-' }),
-                node('dt', { textContent: 'Available' }), node('dd', {}, node('strong', { textContent: item.firstDay ? `${item.firstDay} to ${item.lastDay} ` : 'Coming soon' }), item.firstDay && days)),
-            node('div', { className: 'instrument-actions' }, item.firstDay && download, about)));
+                node('dt', { textContent: 'Resolutions' }), node('dd', { textContent: series || '-' })),
+            node('div', { className: 'instrument-actions' },
+                firstDay && named(linkButton('Download data', withQuery('download-data', { instrument })), `Download ${instrument} data`),
+                firstDay && named(linkButton('See days with data', DAYS_PAGE(instrument), 'outline'), `See days with ${instrument} data`),
+                link(`About ${instrument}`, withQuery('instruments', { instrument })))),
+        node('div', { className: 'instrument-data' }, hasChart && yearsChart(item),
+            firstDay ? dates([['Observations from', !hasChart && `${firstDay} to ${lastDay}`], ['Last observation date', lastDay], ['Last portal update', item.lastProcessedOn]])
+                : node('p', { className: 'hint', textContent: 'Coming soon' })));
 }
 
 /** A referencia para citar. */
