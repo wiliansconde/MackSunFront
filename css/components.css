@@ -45,17 +45,16 @@ td .actions .hint { white-space: nowrap; }
 .header-logo { flex: none; }
 .header-logo img { display: block; width: 8.5rem; }
 .header-menu { display: flex; flex: 1; justify-content: space-between; gap: 1rem; }
-.header-links { display: flex; align-items: center; gap: .25rem; }
-.nav-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .875rem; color: var(--on-dark); font-weight: bold; text-decoration: none; white-space: nowrap; }
+.header-links { display: flex; align-items: center; }
+.nav-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .625rem; color: var(--on-dark); font-weight: bold; text-decoration: none; white-space: nowrap; }
 .nav-link:hover { color: var(--on-dark); text-decoration: underline; text-underline-offset: .35rem; }
 .nav-link[aria-current] { box-shadow: inset 0 -3px var(--brand); }
 .nav-admin { gap: .5rem; min-height: 64px; margin-right: .25rem; padding: 0 1.1rem; background: var(--header-admin); }
 .nav-person { display: block; overflow: hidden; max-width: 9rem; line-height: 2.75rem; text-overflow: ellipsis; }
 /* O cabecalho do administrador tem um item a mais: tudo mais junto, para acabar na linha do conteudo */
-.header:has(.nav-admin) { gap: 1rem; font-size: .9375rem; }
+.header:has(.nav-admin) { gap: 1rem; font-size: .875rem; }
 .header:has(.nav-admin) .header-menu { gap: .5rem; }
-.header:has(.nav-admin) .header-links { gap: 0; }
-.header:has(.nav-admin) .nav-link { padding-inline: .5rem; }
+.header:has(.nav-admin) .nav-link { padding-inline: .45rem; }
 .header:has(.nav-admin) .nav-admin { padding-inline: .75rem; }
 .header:has(.nav-admin) .nav-person { max-width: 7.75rem; }
 .header-links .btn { margin-left: .5rem; }
