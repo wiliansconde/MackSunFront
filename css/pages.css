@@ -29,10 +29,11 @@
 .instrument-dates dt { text-align: right; }
 
 /* Dias com dado por ano */
-.years { margin-top: 2.1rem; }
+/* Encosta a direita, como as datas. A largura minima e a do titulo com o total do ano ao lado */
+.years { width: 100%; max-width: max(16rem, calc(var(--years) * 2.1rem)); margin: 2.1rem 0 0 auto; }
 .years p { display: flex; justify-content: space-between; line-height: 1.5; }
-.years p strong { color: var(--text); }
-.years-bars { display: flex; gap: 2px; max-width: calc(var(--years) * 2.1rem); margin: .45rem 0 0; padding: 0; list-style: none; }
+.years p strong { color: var(--text); white-space: nowrap; }
+.years-bars { display: flex; gap: 2px; margin: .45rem 0 0; padding: 0; list-style: none; }
 .years-item { position: relative; flex: 1; padding-bottom: 1.75rem; }
 .years-bar { display: flex; align-items: end; height: 4.1rem; margin-right: -2px; padding-right: 2px; border-bottom: 1px solid var(--line-strong); }
 .years-item:last-child .years-bar { margin-right: 0; padding-right: 0; }
@@ -289,7 +290,7 @@
     .instrument-card, .instrument-card:not(:has(> .instrument-photo)) { grid-template-columns: minmax(0, 1fr); }
     .instrument-card .instrument-photo { height: 14rem; min-height: 0; }
     .instrument-about > p { min-height: 0; }
-    .years { margin-top: 0; }
+    .years { margin-top: 0; margin-left: 0; }
     .instrument-dates { justify-content: start; }
     .instrument-dates dt { text-align: left; }
 }

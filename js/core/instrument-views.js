@@ -31,10 +31,11 @@ function yearsChart({ instrument, daysPerYear }) {
         return node('li', { className: 'years-item' }, area, isWritten(year, first, last) && node('span', { className: 'years-name', textContent: year }));
     };
     const drawing = node('ul', { className: `years-bars ${years.length > 12 ? 'is-long' : ''}` }, ...years.map(bar));
-    drawing.style.setProperty('--years', years.length);
     drawing.setAttribute('aria-hidden', 'true');       // quem ouve a tela recebe a frase
-    return node('div', { className: 'years' }, node('p', {}, 'Days with data per year', reading),
+    const chart = node('div', { className: 'years' }, node('p', {}, 'Days with data per year', reading),
         node('p', { className: 'sr-only', textContent: daysPerYear.map(item => `${item.year}: ${plural(item.days, 'day')}`).join(', ') }), drawing);
+    chart.style.setProperty('--years', years.length);
+    return chart;
 }
 
 /** O cartao da pagina inicial: o que e o instrumento, que dados ele tem e para onde ir. */
