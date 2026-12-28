@@ -73,14 +73,15 @@
 .guide-part { display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); gap: 1.5rem; margin-top: 2rem; }
 .guide-side { position: sticky; top: 5.25rem; align-self: start; }
 .guide-text { padding: 1.25rem 1.5rem; border-radius: var(--radius); background: var(--surface-soft); }
-.guide-figure { position: relative; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.guide-figure { position: relative; container-type: inline-size; border: 1px solid var(--line-strong); border-radius: var(--radius); }
 .guide-figure img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
 .guide-number { display: grid; flex: none; place-items: center; width: 2.6rem; height: 2.6rem; border: 3px solid var(--surface); border-radius: 50%; background: var(--accent); color: var(--on-dark); font: bold 1.35rem var(--font); }
 .guide-mark { position: absolute; border: 3px solid var(--accent); border-radius: .6rem; }
-.guide-mark .guide-number { position: absolute; }
+/* O numero encolhe junto com o print, para nao cobrir o texto dele */
+.guide-mark .guide-number { position: absolute; width: 6.4cqw; height: 6.4cqw; border-width: 2px; font-size: 3.7cqw; }
 .at-corner .guide-number { top: 0; left: 0; transform: translate(-45%, -50%); }
-.at-top .guide-number { bottom: 100%; left: 50%; transform: translate(-50%, 4px); }
-.at-bottom .guide-number { top: 100%; left: 50%; transform: translate(-50%, -4px); }
+.at-top .guide-number { bottom: 100%; left: 50%; transform: translate(-50%, 0); }
+.at-bottom .guide-number { top: 100%; left: 50%; transform: translate(-50%, 0); }
 .guide-mark.is-here { background: rgb(0 84 127 / 14%); box-shadow: 0 0 0 3px var(--accent); }
 .guide-step { padding: 1rem 0; }
 .guide-step + .guide-step { border-top: 1px solid var(--line-strong); }
@@ -231,9 +232,6 @@
     .help-open .ancora small { display: none; }
     .help-open #resolucoes :is(th, td) { padding: .45rem .35rem; font-size: var(--size-smaller); }
     .help-open .tabela_colunas th:nth-child(5) { width: 19%; }
-}
-@media (max-width: 1440px) {
-    .guide-mark .guide-number { width: 1.9rem; height: 1.9rem; border-width: 2px; font-size: 1rem; }
 }
 @media (max-width: 900px) {
     .guide-side { position: static; }
