@@ -22,10 +22,13 @@
 .instrument-actions { display: grid; grid-row: 1 / span 3; grid-column: 2; align-self: start; gap: .35rem; text-align: center; }
 
 /* Busca */
+/* A busca inteira cabe em uma tela de notebook: tudo a 90%, menos os textos pequenos, que ja estao no limite da leitura */
+[data-page=download-data] .page { --size-smaller: .9rem; --size-small: .9375rem; zoom: .9; }
+[data-page=download-data] #busca .card { padding-top: 1.6rem; }
 .grupo_opcoes { display: grid; align-content: start; gap: .55rem; margin-top: .9rem; }
 .grupo_nome { font-weight: bold; }
 /* Periodo e formato: a mesma moldura dos cartoes, com o titulo em cima da borda. Nunca azul, porque nao sao uma escolha */
-.duas { display: flex; flex-wrap: wrap; gap: 2.4rem 1rem; margin: 2.5rem 0 1.75rem; }
+.duas { display: flex; flex-wrap: wrap; gap: 2.4rem 1rem; margin: 2.1rem 0 1.1rem; }
 .duas .part { position: relative; flex: 1 1 28rem; margin: 0; padding: 1.75rem 1rem 1.25rem; border: 1px solid var(--line); border-radius: .8rem; }
 .duas .part > h2 { position: absolute; top: -.85rem; left: .6rem; padding: 0 .4rem; background: var(--surface); line-height: 1.6rem; }
 .duas .part > h2 + * { margin-top: 0; }
