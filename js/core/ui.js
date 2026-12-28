@@ -202,7 +202,7 @@ export function withIndex(entries, linksOf = () => []) {
     const follow = () => {
         if (!body.isConnected) { window.removeEventListener('scroll', follow); return; }
         const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-        const here = end ? items.length - 1 : Math.max(0, items.findLastIndex(({ place }) => place.getBoundingClientRect().top < window.innerHeight * 0.35));
+        const here = !window.scrollY ? 0 : end ? items.length - 1 : Math.max(0, items.findLastIndex(({ place }) => place.getBoundingClientRect().top < window.innerHeight * 0.35));
         items.forEach(({ button }, index) => button.setAttribute('aria-current', String(index === here)));
     };
     window.addEventListener('scroll', follow, { passive: true });
