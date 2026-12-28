@@ -7,7 +7,7 @@ const CHART_FROM = 100;      // com menos dias que isso, as barras quase nao apa
 const DAYS_PAGE = (instrument, year) => withQuery('instruments', { instrument, part: 'days', year });
 
 /** As datas de um instrumento: [rotulo, valor]. Sem valor, a linha nao aparece. */
-const dates = rows => node('dl', { className: 'instrument-dates' }, ...rows.filter(([, value]) => value).flatMap(([name, value]) => [node('dt', { textContent: `${name}:` }), node('dd', { textContent: value })]));
+const dates = rows => node('dl', { className: 'instrument-dates' }, ...rows.filter(([, value]) => value).flatMap(([name, value]) => [node('dt', { textContent: `${name}:` }), node('dd', {}, value)]));
 
 /** Os anos escritos embaixo das barras: todos, se couberem. Se nao, o primeiro, o ultimo e os multiplos de 5 longe deles. */
 const isWritten = (year, first, last) => last - first < 8 || year === first || year === last || (year % 5 === 0 && year - first > 2 && last - year > 2);
@@ -57,7 +57,7 @@ export function instrumentCard(item) {
                 firstDay && named(linkButton('See days with data', DAYS_PAGE(instrument), 'outline'), `See days with ${instrument} data`),
                 link(`About ${instrument}`, withQuery('instruments', { instrument })))),
         node('div', { className: 'instrument-data' }, hasChart && yearsChart(item),
-            firstDay ? dates([['Observations from', !hasChart && `${firstDay} to ${lastDay}`], ['Last observation date', lastDay], ['Last portal update', item.lastProcessedOn]])
+            firstDay ? dates([['Observations from', !hasChart && `${firstDay} to ${lastDay}`], ['Last observation date', named(link(lastDay, withQuery('download-data', { instrument, day: lastDay, until: lastDay })), `Download ${instrument} data of ${lastDay}`)], ['Last portal update', item.lastProcessedOn]])
                 : node('p', { className: 'hint', textContent: 'Coming soon' })));
 }
 
