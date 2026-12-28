@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const fetchRequests = async () => {
     try {
       const status = document.getElementById('filtro_status').value;
-      let url = 'https://macksunback1.azurewebsites.net/profile-upgrades';
+      let url = 'https://macksun-back-prod.azurewebsites.net/profile-upgrades';
       if (status) url += `?status=${encodeURIComponent(status)}`;
 
       const res = await fetch(url, {
@@ -231,7 +231,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       hideMessages();
       approveBtn.disabled = true;
       try {
-        const res = await fetch(`https://macksunback1.azurewebsites.net/profile-upgrades/${request.id}/approve`, {
+        const res = await fetch(`https://macksun-back-prod.azurewebsites.net/profile-upgrades/${request.id}/approve`, {
           method: 'PUT',
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -263,7 +263,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           return;
         }
         rejectBtn.disabled = true;
-        fetch(`https://macksunback1.azurewebsites.net/profile-upgrades/${request.id}/reject?comment=${encodeURIComponent(comment)}`, {
+        fetch(`https://macksun-back-prod.azurewebsites.net/profile-upgrades/${request.id}/reject?comment=${encodeURIComponent(comment)}`, {
           method: 'PUT',
           headers: { 'Authorization': `Bearer ${token}` }
         })

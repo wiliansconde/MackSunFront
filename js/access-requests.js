@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const fetchRequests = async () => {
     try {
       const query = buildQuery();
-      const res = await fetch(`https://macksunback1.azurewebsites.net/access-requests${query}`, {
+      const res = await fetch(`https://macksun-back-prod.azurewebsites.net/access-requests${query}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const approveBtn = modal.querySelector('#approve-btn');
       approveBtn.disabled = true;
       try {
-        const res = await fetch(`https://macksunback1.azurewebsites.net/access-requests/${request.id}/approve`, {
+        const res = await fetch(`https://macksun-back-prod.azurewebsites.net/access-requests/${request.id}/approve`, {
           method: 'PUT',
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           return;
         }
         rejectBtn.disabled = true;
-        fetch(`https://macksunback1.azurewebsites.net/access-requests/${request.id}/reject`, {
+        fetch(`https://macksun-back-prod.azurewebsites.net/access-requests/${request.id}/reject`, {
           method: 'PUT',
           headers: {
             'Authorization': `Bearer ${token}`,

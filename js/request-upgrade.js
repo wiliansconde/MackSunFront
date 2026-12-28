@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const token = localStorage.getItem('token');
-    const BASE_URL = "https://macksunback1.azurewebsites.net/";
+    const BASE_URL = "https://macksun-back-prod.azurewebsites.net/";
 
     fetch(`${BASE_URL}/profile-upgrades`, {
       method: 'POST',
