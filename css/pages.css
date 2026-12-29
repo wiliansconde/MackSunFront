@@ -148,16 +148,43 @@
 .guide-answers p + p, .guide-answers .table + p, .guide-answers div + p { margin-top: .5rem; }
 .guide-part ~ h2 { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
 /* Equipe, na pagina About. A foto sai por cima do cartao. */
-.team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5.5rem 1.5rem; margin-top: 5.75rem; }
-.team-grid + h3 { margin-top: 2.75rem; }
-.team-card { position: relative; padding: 6rem 1.4rem 1.4rem; border: 1px solid var(--line); border-radius: 1.125rem; background: var(--surface); box-shadow: 0 4px 14px rgb(0 0 0 / 5%); font-size: var(--size-small); line-height: 1.7; }
-.team-photo { position: absolute; top: -3.5rem; left: 50%; width: 8.75rem; height: 8.75rem; border: 4px solid var(--surface); border-radius: 1.125rem; object-fit: cover; box-shadow: 0 8px 20px rgb(0 0 0 / 12%); transform: translateX(-50%); }
-.team-top { text-align: center; }
-.team-top h4 { font-size: 1.25rem; }
-.team-role, .team-skills { font-weight: bold; }
-.team-card > p { margin-top: 1rem; }
-.team-skills + p { margin-top: .5rem; }
-.team-contact { overflow-wrap: anywhere; }
+.about-page .with-index > div { container-type: inline-size; }
+.about-page .side-nav p { color: var(--text); font-size: 1.125rem; font-weight: bold; border-bottom: 1px solid var(--line); padding-bottom: .6rem; }
+.about-page .index-part > h2 { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.1; }
+.about-page .index-part > h2::before { content: ""; display: block; width: 3.75rem; height: 4px; margin-bottom: .6rem; background: var(--brand); }
+.about-page .index-part > h3:has(+ .team-grid) {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 1.65rem;
+    line-height: 1.2;
+}
+.team-grid { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.team-card {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    padding: .9rem;
+    border: 1px solid var(--line);
+    border-radius: .8rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+.team-photo { flex-shrink: 0; width: 32%; max-width: 9rem; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: .65rem; }
+.team-card:only-child .team-photo { aspect-ratio: 1; }
+.team-card h4 { font-size: 1.35rem; line-height: 1.1; }
+.team-card p { font-size: .975rem; margin-top: .5rem; }
+.team-card .team-role { color: var(--accent); font-weight: bold; margin-top: .3rem; }
+.team-contact a::after { content: " ↗" / ""; }
+.team-note-box summary { cursor: pointer; font-weight: bold; }
+.team-note-box summary + p { margin-top: .9rem; }
+@container (min-width: 49rem) {
+    .team-grid:has(.team-card + .team-card) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 24rem) {
+    .team-card { flex-direction: column; }
+    .team-photo { flex-shrink: 0; width: 8rem; }
+}
 .team-note-box { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); }
 .team-note-box p + p { margin-top: .9rem; }
 .poemas_pg :is(p, ul, section, .paper-links) { margin-top: 1rem; }
