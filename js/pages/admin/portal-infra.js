@@ -28,9 +28,8 @@ export default async function render() {
         status.textContent = `Diagnostic logs are ${enabled ? 'on' : 'off'}.`;
         toggle.textContent = enabled ? 'Turn diagnostic logs off' : 'Turn diagnostic logs on';
         toggle.className = `btn btn-${enabled ? 'danger' : 'approve'}`;
+        testLog.disabled = !enabled;
     };
-    paint();
-
     const reset = press('Reset public cache', async () => {
         if (!window.confirm('Clear all public cache entries?')) return;
         try {
@@ -59,6 +58,7 @@ export default async function render() {
             field('Message', message, { required: true })], send, closeButton('Cancel'));
     }, 'outline');
 
+    paint();
     return card('', heading('Portal infra'),
         text('Manage the public cache and diagnostic logs for the portal.', 'intro'),
         part('Public cache', text('Clear cached public catalogs and metadata. New requests will load fresh data.'), reset),
