@@ -2,7 +2,8 @@ import { call } from '../../core/api.js';
 import { formatMoment } from '../../core/labels.js';
 import { PROFILES, emailError, pickedProfile, profileChoice, profileName } from '../../core/profiles.js';
 import { user as me } from '../../core/session.js';
-import { addButton, badgeOf, busy, byId, closeButton, dataTable, dialog, field, filters, has, inputOf, node, press, submit, toast, validate, withEmail } from '../../core/ui.js';
+import { addButton, badgeOf, busy, byId, closeButton, closeModals, dataTable, dialog, field, filters, has, inputOf, node, press, submit, toast, validate, withEmail } from '../../core/ui.js';
+import { newPasswordChecks } from '../account-form.js';
 import { PORTAL, askDelete, decide, listPage } from './common.js';
 
 const USERS_HELP = {
@@ -18,21 +19,86 @@ const USERS_HELP = {
 
 const pathOf = ({ username }) => `users/${encodeURIComponent(username)}`;
 
+function passwordReset() {
+    const notice = 'The user will not receive the new password by e-mail. To e-mail a reset link, use Send password link in the Users list.';
+    const inputs = ['senha_nova', 'senha_repetida'].map(id => inputOf(id, { autocomplete: 'new-password' }));
+    const fields = [
+        field('New password', inputs[0], { required: true }),
+        field('Confirm new password', inputs[1], { required: true })
+    ];
+    let enabled = false;
+    const toggle = press('Reset password', () => {
+        setEnabled(true);
+        inputs[0].focus();
+    }, 'primary');
+
+    const cancel = press('Cancel', () => {
+        setEnabled(false);
+        toggle.focus();
+    }, 'outline');
+    cancel.setAttribute('aria-label', 'Cancel password change');
+
+    function setEnabled(active) {
+        enabled = active;
+        toggle.disabled = active;
+        cancel.disabled = !active;
+        inputs.forEach((input, index) => {
+            input.readOnly = !active;
+            input.value = active ? '' : '********';
+            input.removeAttribute('aria-invalid');
+            fields[index].querySelector('.field-error').hidden = true;
+        });
+    }
+
+    setEnabled(false);
+    return {
+        row: node('fieldset', { className: 'admin-password-section' },
+            node('legend', { textContent: 'Manual password reset' }),
+            node('div', { className: 'admin-password-row' }, ...fields,
+                node('div', { className: 'admin-password-actions' }, toggle, cancel)),
+            node('p', { className: 'hint', textContent: notice })),
+        notice,
+        isEnabled: () => enabled,
+        clear: () => setEnabled(false)
+    };
+}
+
 function userForm(user, reload) {
+    const password = user && user.username !== me().username ? passwordReset() : null;
     const send = event => {
         event.preventDefault();
         const checks = [['nome', byId('nome').value.trim() ? '' : 'Enter the name.'], ...(user ? [] : [['email', emailError(byId('email').value.trim())]]), ['perfil', pickedProfile() ? '' : 'Choose a profile.']];
+        const changingPassword = password?.isEnabled();
+        if (changingPassword) checks.push(...newPasswordChecks());
         if (!validate(checks)) return;
         const body = { fullName: byId('nome').value.trim(), email: user ? user.email : byId('email').value.trim(), profileType: pickedProfile(), updatedAt: user?.updatedAt };
+        if (changingPassword) {
+            const message = `Change the password for ${user.fullName} (${user.email})?\n\n${password.notice}\n\nDo you want to proceed?`;
+            if (!window.confirm(message)) return;
+            body.newPassword = byId('senha_nova').value;
+        }
         decide(event.submitter, () => (user ? call(pathOf(user), { method: 'PUT', body }) : call('users', { method: 'POST', body })),
-            async result => { await reload(); toast(user ? 'User saved.' : withEmail('User added.', result, 'Choose Send password link.')); });
+            async result => {
+                password?.clear();
+                await reload();
+                const message = changingPassword ? 'User saved and password changed.' : 'User saved.';
+                toast(user ? message : withEmail('User added.', result, 'Choose Send password link.'));
+            });
     };
     const save = submit(user ? 'Save' : 'Add user');
     save.setAttribute('form', 'form_usuario');
-    dialog(user ? 'Edit user' : 'Add user', node('form', { className: 'form', id: 'form_usuario', noValidate: true, onsubmit: send },
+    const email = user
+        ? node('p', { className: 'hint', textContent: `E-mail: ${user.email}. It cannot be changed.` })
+        : field('E-mail', inputOf('email', { type: 'email' }), { required: true, hint: 'The person receives a link here to create the password.' });
+    const form = node('form', { className: 'form', id: 'form_usuario', noValidate: true, onsubmit: send },
         field('Name', inputOf('nome', { value: user?.fullName || '' }), { required: true }),
-        user ? node('p', { className: 'hint', textContent: `E-mail: ${user.email}. It cannot be changed.` }) : field('E-mail', inputOf('email', { type: 'email' }), { required: true, hint: 'The person receives a link here to create the password.' }),
-        profileChoice(PROFILES)), save, closeButton('Cancel'));
+        email, profileChoice(PROFILES), password?.row);
+    const cancel = closeButton('Cancel');
+    if (password) cancel.onclick = () => {
+        password.clear();
+        closeModals();
+    };
+    dialog(user ? 'Edit user' : 'Add user', form, save, cancel);
     const current = user && document.querySelector(`[name=perfil][value=${user.profile?.type}]`);
     if (current) current.checked = true;
 }

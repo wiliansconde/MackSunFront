@@ -230,6 +230,24 @@
 #codigo { font-family: var(--font-code); font-size: var(--size-small); white-space: pre; overflow-x: auto; }
 
 /* Administracao: cadastro do instrumento */
+#form_usuario .admin-password-section { min-width: 0; border: 0; padding: 0; margin: 0; }
+#form_usuario .admin-password-section legend { padding: 0; margin-bottom: .5rem; }
+#form_usuario .admin-password-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    align-items: start;
+    gap: .75rem;
+}
+#form_usuario .admin-password-row + .hint { margin-top: .5rem; }
+#form_usuario .admin-password-row input:read-only { background: var(--disabled-soft); color: var(--disabled); }
+#form_usuario .admin-password-row .field { grid-column: auto; }
+#form_usuario .admin-password-row label { font-size: .875rem; }
+#form_usuario .admin-password-actions { display: flex; gap: .4rem; margin-top: 1.85rem; }
+#form_usuario .admin-password-actions .btn { min-height: var(--field-height); padding-inline: .65rem; font-size: .875rem; }
+@media (max-width: 640px) {
+    #form_usuario .admin-password-row { grid-template-columns: 1fr; }
+    #form_usuario .admin-password-actions { margin-top: 0; }
+}
 #tela_admin td:nth-child(5) { min-width: 6.4rem; }
 #tela_edicao .card { padding-bottom: 0; }
 .edicao { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); align-items: start; gap: 2.5rem; margin-top: 1.75rem; }
