@@ -1,9 +1,8 @@
 /* Only the manuals. All colors and typography come from the portal tokens. */
-.manual-card .manual-revision { margin-top: .75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
 .manual-languages { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
 .manual-languages .btn { white-space: nowrap; font-size: var(--size-small); padding: .45rem .7rem; min-height: 2.1rem; }
 .manual-languages [aria-current=page] { background: var(--accent); color: var(--on-dark); border-color: var(--accent); }
-.manual-layout { gap: 1.6rem; }
+.manual-layout { gap: 1.6rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
 .manual-article { min-width: 0; max-width: 64rem; width: 100%; }
 .manual-section { min-width: 0; }
 .manual-section > * + * { margin-top: 1rem; }
@@ -46,7 +45,6 @@
 .manual-lightbox-head { display: flex; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
 .manual-lightbox img { display: block; max-width: calc(95vw - 2rem); max-height: calc(94vh - 5rem); width: auto; height: auto; object-fit: contain; margin: auto; }
 @media (max-width: 780px) {
-    .manual-card .manual-revision { margin-top: .75rem; }
     .manual-languages { margin-left: 0; }
     .manual-table { font-size: .875rem; min-width: 32rem; }
     .manual-image img { max-height: none; }

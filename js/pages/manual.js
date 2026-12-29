@@ -1,13 +1,13 @@
 /* Manual em HTML: o mesmo componente para os dois manuais e idiomas. */
 import { call } from '../core/api.js';
 import { role } from '../core/session.js';
-import { card, heading, node, text } from '../core/ui.js';
+import { card, heading, node } from '../core/ui.js';
 
 const LABELS = {
     en: { user: 'User Manual', admin: 'Administrator Manual', contents: 'Contents', overview: 'Overview', language: 'Language',
-        author: 'Prepared by Wilians Conde · Revision 06 · 28 December 2026', close: 'Close', error: 'The manual could not be loaded.' },
+        close: 'Close', restricted: 'Sign in with an administrator account to open this manual.', error: 'The manual could not be loaded.' },
     'pt-br': { user: 'Manual do Usuário', admin: 'Manual do Administrador', contents: 'Sumário', overview: 'Visão geral', language: 'Idioma',
-        author: 'Elaboração: Wilians Conde · Revisão 06 · 28 de dezembro de 2026', close: 'Fechar', error: 'Não foi possível abrir o manual.' }
+        close: 'Fechar', restricted: 'Entre com uma conta de administrador para abrir este manual.', error: 'Não foi possível abrir o manual.' }
 };
 const PATH = { user: '/pages/wiki/user-manual/', admin: '/pages/admin/administrator-manual/' };
 
@@ -53,15 +53,15 @@ function wireImages(article, labels) {
     const dialog = node('dialog', { className: 'manual-lightbox' });
     const close = node('button', { type: 'button', className: 'btn btn-outline', textContent: labels.close, onclick: () => dialog.close() });
     const large = node('img', { alt: '' });
-    const caption = node('p', { className: 'hint' });
+    const caption = node('p', { id: 'manual-image-title', className: 'hint' });
     dialog.append(node('div', { className: 'manual-lightbox-head' }, caption, close), large);
-    dialog.setAttribute('aria-label', labels.contents);
+    dialog.setAttribute('aria-labelledby', 'manual-image-title');
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     article.append(dialog);
     article.querySelectorAll('.manual-image').forEach(button => {
         button.addEventListener('click', () => {
             const img = button.querySelector('img');
-            large.src = img.src; large.alt = img.alt;
+            large.src = img.src;
             caption.textContent = img.alt;
             dialog.showModal(); close.focus();
         });
@@ -118,10 +118,10 @@ export default async function render() {
     // The same role guard as Portal Admin, plus a server-authorized read
     // before rendering the administrative manual. Static assets are not ACL-protected.
     if (kind === 'admin') {
-        if (role() !== 'ADMINISTRATOR') throw new Error('Only people with the Administrator profile can open this page.');
+        if (role() !== 'ADMINISTRATOR') throw new Error(labels.restricted);
         await call('admin/pending');
     }
-    const result = await fetch(PATH[kind] + lang + '/content.html');
+    const result = await fetch(PATH[kind] + lang + '/content.html', { cache: 'no-cache' });
     if (!result.ok) throw new Error(labels.error);
     const article = node('article', { className: 'manual-article' });
     article.innerHTML = await result.text(); // trusted, versioned local HTML fragment
@@ -131,7 +131,7 @@ export default async function render() {
     const { selector, choices } = makeLanguage(kind, lang, labels);
     wireImages(article, labels);
     startNavigation(headings, links, choices, kind);
-    const box = card('', heading(labels[kind], { action: selector }), text(labels.author, 'hint manual-revision'), node('div', { className: 'with-index manual-layout' }, nav, article));
+    const box = card('', heading(labels[kind], { action: selector }), node('div', { className: 'with-index manual-layout' }, nav, article));
     box.classList.add('manual-card');
     return box;
 }
