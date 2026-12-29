@@ -23,7 +23,8 @@ export const ADMIN_GROUPS = [
         { page: 'admin-maps', name: 'Solar maps', about: 'Maps that need your approval.', waiting: 'solarMaps' },
         { page: 'admin-codes', name: 'Code examples', about: 'Python that researchers copy.' }]],
     ['Pipeline', [{ page: 'processing', name: 'Processing history', about: 'What happened to each original file. Use it when a day is missing.' }]],
-    ['Documentation', [{ page: 'admin-manual', name: 'Administrator Manual', about: 'A complete guide to operating MackSun, in English and Portuguese.' }]]
+    ['Documentation', [{ page: 'admin-manual', name: 'Administrator Manual', about: 'A complete guide to operating MackSun, in English and Portuguese.' }]],
+    ['', [{ page: 'admin-infra', name: 'Portal infra', about: 'Public cache and diagnostic logs.' }]]
 ];
 export const DOCUMENTATION = [
     { page: 'how-to-download', name: 'How to download', about: 'Step by step, with pictures of the screen: choose the data, get the files and open them.' },

@@ -34,7 +34,8 @@ const ROUTES = {
     'admin-maps': '/pages/admin/map-review/index.html',
     'admin-codes': '/pages/admin/wiki-management/index.html',
     'edit-code': '/pages/admin/wiki-management/edit.html',
-    processing: '/pages/admin/view-file-processing-list/index.html'
+    processing: '/pages/admin/view-file-processing-list/index.html',
+    'admin-infra': '/pages/admin/portal-infra/index.html'
 };
 
 /** address: "columns" ou "columns?instrument=SST". */

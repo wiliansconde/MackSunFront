@@ -1,0 +1,58 @@
+import { call } from '../../core/api.js';
+import { card, heading, node, part, press, text, toast } from '../../core/ui.js';
+
+export default async function render() {
+    let enabled;
+    try {
+        enabled = Boolean((await call('admin/portal-infra/logging')).enabled);
+    } catch (error) {
+        return card('small', heading('Portal infra'), text(error.message, 'notice notice-danger'));
+    }
+
+    const status = text('', 'notice');
+    const toggle = press('', async () => {
+        toggle.disabled = true;
+        try {
+            const result = await call('admin/portal-infra/logging', { method: 'PUT', body: { enabled: !enabled } });
+            enabled = Boolean(result.enabled);
+            paint();
+            toast(`Diagnostic logs turned ${enabled ? 'on' : 'off'}.`);
+        } catch (error) {
+            toast(error.message);
+        } finally {
+            toggle.disabled = false;
+        }
+    });
+    const paint = () => {
+        status.className = enabled ? 'notice notice-ok' : 'notice';
+        status.textContent = `Diagnostic logs are ${enabled ? 'on' : 'off'}.`;
+        toggle.textContent = enabled ? 'Turn diagnostic logs off' : 'Turn diagnostic logs on';
+        toggle.className = `btn btn-${enabled ? 'danger' : 'approve'}`;
+    };
+    paint();
+
+    const reset = press('Reset public cache', async () => {
+        if (!window.confirm('Clear all public cache entries?')) return;
+        try {
+            await call('admin/cache/reset', { method: 'POST' });
+            toast('Public cache cleared.');
+        } catch (error) {
+            toast(error.message);
+        }
+    }, 'danger-solid');
+    const testLog = press('Write a test log', async () => {
+        try {
+            await call('admin/portal-infra/log-test', { method: 'POST' });
+            toast('Test log written. Check the Azure log stream.');
+        } catch (error) {
+            toast(error.message);
+        }
+    }, 'outline');
+
+    return card('', heading('Portal infra'),
+        text('Manage the public cache and diagnostic logs for the portal.', 'intro'),
+        part('Public cache', text('Clear cached public catalogs and metadata. New requests will load fresh data.'), reset),
+        part('Diagnostic logs', status,
+            text('When on, the backend records request status and timing, plus periodic cache hit and miss totals. Error logs remain on.'),
+            node('div', { className: 'actions' }, toggle, testLog)));
+}
