@@ -87,12 +87,13 @@ function userForm(user, reload) {
     };
     const save = submit(user ? 'Save' : 'Add user');
     save.setAttribute('form', 'form_usuario');
+    const name = field('Name', inputOf('nome', { value: user?.fullName || '' }), { required: true });
     const email = user
-        ? node('p', { className: 'hint', textContent: `E-mail: ${user.email}. It cannot be changed.` })
+        ? field('E-mail', inputOf('email', { type: 'email', value: user.email, readOnly: true }))
         : field('E-mail', inputOf('email', { type: 'email' }), { required: true, hint: 'The person receives a link here to create the password.' });
+    const identity = user ? [node('div', { className: 'admin-user-identity' }, name, email)] : [name, email];
     const form = node('form', { className: 'form', id: 'form_usuario', noValidate: true, onsubmit: send },
-        field('Name', inputOf('nome', { value: user?.fullName || '' }), { required: true }),
-        email, password?.row, profileChoice(PROFILES));
+        ...identity, password?.row, profileChoice(PROFILES));
     const cancel = closeButton('Cancel');
     if (password) cancel.onclick = () => {
         password.clear();

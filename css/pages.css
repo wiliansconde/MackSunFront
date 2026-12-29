@@ -230,8 +230,19 @@
 #codigo { font-family: var(--font-code); font-size: var(--size-small); white-space: pre; overflow-x: auto; }
 
 /* Administracao: cadastro do instrumento */
-#form_usuario .admin-password-section { min-width: 0; border: 0; padding: 0; margin: 0; }
-#form_usuario .admin-password-section legend { padding: 0; margin-bottom: .5rem; }
+#form_usuario .admin-user-identity { display: grid; grid-template-columns: 46fr 54fr; gap: 1rem; }
+#form_usuario .admin-user-identity .field { grid-column: auto; }
+#form_usuario .admin-user-identity input { font-size: .9375rem; }
+#form_usuario .admin-user-identity input:read-only { background: var(--disabled-soft); color: var(--text-soft); }
+#form_usuario:has(.admin-user-identity) .choice-card:has(:checked) { box-shadow: none; }
+#form_usuario .admin-password-section {
+    min-width: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    padding: .4rem .65rem .75rem;
+    margin: 0;
+}
+#form_usuario .admin-password-section legend { padding: 0 .4rem; margin: 0 0 .2rem -.4rem; }
 #form_usuario .admin-password-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
@@ -241,10 +252,11 @@
 #form_usuario .admin-password-row + .hint { margin-top: .5rem; }
 #form_usuario .admin-password-row input:read-only { background: var(--disabled-soft); color: var(--disabled); }
 #form_usuario .admin-password-row .field { grid-column: auto; }
-#form_usuario .admin-password-row label { font-size: .875rem; }
+#form_usuario .admin-password-row label { font-size: .8125rem; }
 #form_usuario .admin-password-actions { display: flex; gap: .4rem; margin-top: 1.85rem; }
-#form_usuario .admin-password-actions .btn { min-height: var(--field-height); padding-inline: .65rem; font-size: .875rem; }
+#form_usuario .admin-password-actions .btn { min-height: var(--field-height); padding-inline: .55rem; font-size: .875rem; }
 @media (max-width: 640px) {
+    #form_usuario .admin-user-identity,
     #form_usuario .admin-password-row { grid-template-columns: 1fr; }
     #form_usuario .admin-password-actions { margin-top: 0; }
 }
