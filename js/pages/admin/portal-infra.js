@@ -1,5 +1,5 @@
 import { call } from '../../core/api.js';
-import { card, closeButton, closeModals, dialog, dialogError, field, heading, node, part, press, text, toast, byId } from '../../core/ui.js';
+import { card, closeButton, closeModals, dialog, dialogError, field, heading, node, press, subpart, text, toast, byId } from '../../core/ui.js';
 
 export default async function render() {
     let enabled;
@@ -61,8 +61,11 @@ export default async function render() {
     paint();
     return card('', heading('Portal infra'),
         text('Manage the public cache and diagnostic logs for the portal.', 'intro'),
-        part('Public cache', text('Clear cached public catalogs and metadata. New requests will load fresh data.'), reset),
-        part('Diagnostic logs', status,
+        subpart('public-cache', 'Public cache', [
+            text('Clear cached public catalogs and metadata. New requests will load fresh data.'),
+            reset]),
+        subpart('diagnostic-logs', 'Diagnostic logs', [
             text('When on, the backend records request status and timing, plus periodic cache hit and miss totals. Error logs remain on.'),
-            node('div', { className: 'actions' }, toggle, testLog)));
+            status,
+            node('div', { className: 'actions' }, toggle, testLog)]));
 }
