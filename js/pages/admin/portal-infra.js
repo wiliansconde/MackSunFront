@@ -1,5 +1,5 @@
 import { call } from '../../core/api.js';
-import { card, heading, node, part, press, text, toast } from '../../core/ui.js';
+import { card, closeButton, closeModals, dialog, dialogError, field, heading, node, part, press, text, toast, byId } from '../../core/ui.js';
 
 export default async function render() {
     let enabled;
@@ -40,13 +40,23 @@ export default async function render() {
             toast(error.message);
         }
     }, 'danger-solid');
-    const testLog = press('Write a test log', async () => {
-        try {
-            await call('admin/portal-infra/log-test', { method: 'POST' });
-            toast('Test log written. Check the Azure log stream.');
-        } catch (error) {
-            toast(error.message);
-        }
+    const testLog = press('Write log', () => {
+        const message = node('textarea', { id: 'diagnostic_log_message', rows: 4, maxLength: 500,
+            placeholder: 'Type the message to write to the Azure log.' });
+        const send = press('Write log', async () => {
+            const value = byId('diagnostic_log_message').value.trim();
+            if (!value) { dialogError('Write a message first.'); return; }
+            try {
+                await call('admin/portal-infra/log-test', { method: 'POST', body: { message: value } });
+                closeModals();
+                toast('Log written. Check the Azure log stream.');
+            } catch (error) {
+                dialogError(error.message);
+            }
+        }, 'primary');
+        dialog('Write a log message', [
+            text('This message will appear as an informational event in the Azure log stream. Maximum 500 characters.'),
+            field('Message', message, { required: true })], send, closeButton('Cancel'));
     }, 'outline');
 
     return card('', heading('Portal infra'),
