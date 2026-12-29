@@ -56,5 +56,6 @@ export default async function render() {
     const instruments = await loadInstruments();
     return card('medium', heading('Help'), text('Common questions about the account, the search, the files and the use of the data.', 'intro'),
         node('div', { className: 'faq' }, ...groups(instruments).flatMap(([title, questions]) => [node('h2', { textContent: title }), ...questions.map(question)])),
+        line('For detailed instructions with screenshots, open the ', link('User Manual', 'user-manual'), '.'),
         line('Did not find the answer? ', link('Contact and Support', 'contact')));
 }

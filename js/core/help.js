@@ -4,6 +4,42 @@
  */
 import { byId, link, node, press, text } from './ui.js';
 
+// Links to the same section in the full manual; Help itself remains unchanged.
+const MANUAL_SECTIONS = {
+    'download-data': 'user-manual#download-data', 'solar-flares': 'user-manual#solar-flares',
+    instruments: 'user-manual#instruments', documentation: 'user-manual#documentation',
+    columns: 'user-manual#columns', 'code-examples': 'user-manual#code-examples',
+    'how-to-download': 'user-manual#how-to-download', register: 'user-manual#create-account',
+    login: 'user-manual#log-in', 'forgot-password': 'user-manual#forgot-password',
+    'new-password': 'user-manual#forgot-password', 'my-profile': 'user-manual#my-profile',
+    'change-password': 'user-manual#change-password', 'request-upgrade': 'user-manual#profile-upgrade',
+    administration: 'admin-manual#overview', users: 'admin-manual#users',
+    'access-requests': 'admin-manual#access-requests', 'profile-upgrades': 'admin-manual#profile-upgrades',
+    'admin-instruments': 'admin-manual#instruments', 'admin-flares': 'admin-manual#solar-flares',
+    'admin-maps': 'admin-manual#solar-maps', 'admin-codes': 'admin-manual#code-examples',
+    'edit-code': 'admin-manual#edit-example', processing: 'admin-manual#processing-history'
+};
+const INSTRUMENT_SECTIONS = {
+    Publication: 'instrument-home',
+    'Instrument card': 'instrument-card',
+    'About the instrument': 'instrument-description',
+    'Using and citing the data': 'instrument-citation',
+    'Days with data': 'instrument-coverage',
+    'Who can search each resolution': 'instrument-permissions',
+    'What each file contains': 'instrument-files',
+    Explanations: 'instrument-files',
+    'Example of a file': 'instrument-file-example',
+    'What each field means': 'instrument-fields'
+};
+function manualLink(title) {
+    const page = document.body.dataset.page;
+    const block = page === 'admin-instruments' && INSTRUMENT_SECTIONS[title];
+    const target = block ? 'admin-manual#' + block : MANUAL_SECTIONS[page];
+    if (!target) return null;
+    return node('p', { className: 'help-more' }, link(target.startsWith('admin-')
+        ? 'Read more in the administrator manual' : 'Read more in the user manual', target));
+}
+
 let shown = null;
 export const isShown = guide => shown === guide;
 export const partTitle = value => node('h3', { className: 'help-part', textContent: value });
@@ -24,7 +60,8 @@ export function openHelp(title, content, guide) {
     panel();
     shown = guide;
     byId('ajuda_titulo').textContent = title;
-    byId('ajuda_conteudo').replaceChildren(...content);
+    const more = manualLink(title);
+    byId('ajuda_conteudo').replaceChildren(...content, ...[more].filter(Boolean));
     byId('ajuda_conteudo').scrollTop = 0;
     byId('ajuda').hidden = false;
     document.body.classList.add('help-open');

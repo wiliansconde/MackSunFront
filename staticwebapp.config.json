@@ -5,6 +5,8 @@
     { "route": "/terms-of-use.html", "redirect": "/terms.html", "statusCode": 301 },
     { "route": "/poemas-solar-data.html", "redirect": "/datasets/poemas/", "statusCode": 301 },
     { "route": "/dataset/*", "redirect": "/datasets/", "statusCode": 301 },
+    { "route": "/pages/admin/administrator-manual/*", "headers": { "X-Robots-Tag": "noindex, nofollow" } },
+    { "route": "/assets/img/manuals/admin/*", "headers": { "X-Robots-Tag": "noindex, nofollow" } },
     { "route": "/version.json", "headers": { "Cache-Control": "no-store" } }
   ],
   "globalHeaders": {

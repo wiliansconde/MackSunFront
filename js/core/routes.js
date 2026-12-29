@@ -8,6 +8,10 @@ const ROUTES = {
     documentation: '/pages/wiki/documentation.html',
     'code-examples': '/pages/wiki/index.html',
     datasets: '/datasets/',
+    'user-manual': '/pages/wiki/user-manual/en/',
+    'user-manual-pt': '/pages/wiki/user-manual/pt-br/',
+    'admin-manual': '/pages/admin/administrator-manual/en/',
+    'admin-manual-pt': '/pages/admin/administrator-manual/pt-br/',
     'how-to-download': '/pages/wiki/como-exportar.html',
     help: '/help.html',
     about: '/about.html',
@@ -35,8 +39,9 @@ const ROUTES = {
 
 /** address: "columns" ou "columns?instrument=SST". */
 export function urlOf(address) {
-    const [page, query] = address.split('?');
-    return ROUTES[page] + (query ? `?${query}` : '');
+    const [beforeHash, fragment] = address.split('#');
+    const [page, query] = beforeHash.split('?');
+    return ROUTES[page] + (query ? `?${query}` : '') + (fragment ? `#${fragment}` : '');
 }
 
 export const go = address => { window.location.href = urlOf(address); };

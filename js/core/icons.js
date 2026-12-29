@@ -18,3 +18,5 @@ export const AREA_ICONS = {
     "change-password": "<path d='M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6' /><path d='M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0' /><path d='M8 11v-4a4 4 0 1 1 8 0v4' />",
     "request-upgrade": "<path d='M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0' /><path d='M6 21v-2a4 4 0 0 1 4 -4h4' /><path d='M19 22v-6' /><path d='M22 19l-3 -3l-3 3' />"
 };
+AREA_ICONS["user-manual"] = AREA_ICONS.documentation;
+AREA_ICONS["admin-manual"] = AREA_ICONS.documentation;

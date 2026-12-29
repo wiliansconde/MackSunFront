@@ -22,12 +22,14 @@ export const ADMIN_GROUPS = [
         { page: 'admin-flares', name: 'Solar flares', about: 'The flares that visitors see.' },
         { page: 'admin-maps', name: 'Solar maps', about: 'Maps that need your approval.', waiting: 'solarMaps' },
         { page: 'admin-codes', name: 'Code examples', about: 'Python that researchers copy.' }]],
-    ['Pipeline', [{ page: 'processing', name: 'Processing history', about: 'What happened to each original file. Use it when a day is missing.' }]]
+    ['Pipeline', [{ page: 'processing', name: 'Processing history', about: 'What happened to each original file. Use it when a day is missing.' }]],
+    ['Documentation', [{ page: 'admin-manual', name: 'Administrator Manual', about: 'A complete guide to operating MackSun, in English and Portuguese.' }]]
 ];
 export const DOCUMENTATION = [
     { page: 'how-to-download', name: 'How to download', about: 'Step by step, with pictures of the screen: choose the data, get the files and open them.' },
     { page: 'columns', name: 'Columns and file format', about: 'What is inside the files of each instrument: every column, its unit, and the header.' },
-    { page: 'code-examples', name: 'Code examples', about: 'Python ready to copy, to read and plot the files on your computer or in Google Colab.' }];
+    { page: 'code-examples', name: 'Code examples', about: 'Python ready to copy, to read and plot the files on your computer or in Google Colab.' },
+    { page: 'user-manual', name: 'User Manual', about: 'A complete illustrated guide to access profiles, searching, downloading and using MackSun, in English and Portuguese.' }];
 const ACCOUNT = [['', [
     { page: 'my-profile', name: 'My profile' },
     { page: 'change-password', name: 'Change password' },
@@ -39,7 +41,7 @@ const AREAS = [
     { name: 'My account', groups: ACCOUNT }
 ];
 
-const menuPage = page => (page === 'edit-code' ? 'admin-codes' : page);
+const menuPage = page => ({ 'edit-code': 'admin-codes', 'user-manual-pt': 'user-manual', 'admin-manual-pt': 'admin-manual' }[page] || page);
 const areaOf = page => AREAS.find(({ groups }) => groups.some(([, items]) => items.some(item => item.page === menuPage(page))));
 export const isAdminPage = page => areaOf(page)?.name === ADMIN_NAME;
 export const iconOf = page => html(`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AREA_ICONS[page]}</svg>`).firstElementChild;
@@ -83,7 +85,7 @@ function footer() {
 
 function areaNav(page) {
     const area = areaOf(page);
-    if (!area) return null;
+    if (!area || (area.name === ADMIN_NAME && role() !== 'ADMINISTRATOR')) return null;
     const nav = node('nav', { className: 'area-nav', id: 'area_nav' }, node('div', { className: 'area-nav-items' }, ...area.groups.map(([title, items]) => node('div', {}, title && node('p', { textContent: title }),
         node('ul', {}, ...items.filter(({ offer }) => !offer || offer()).map(item => {
             const target = current(link('', item.page), item.page === menuPage(page));

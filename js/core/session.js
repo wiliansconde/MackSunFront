@@ -63,7 +63,7 @@ export function endSession(message = EXPIRED) {
 
 /** Guarda a pagina aberta, para voltar a ela depois do login. */
 export function askLogin(message) {
-    sessionStorage.setItem('sessionNotice', JSON.stringify({ message, returnTo: window.location.pathname + window.location.search }));
+    sessionStorage.setItem('sessionNotice', JSON.stringify({ message, returnTo: window.location.pathname + window.location.search + window.location.hash }));
 }
 
 /** O recado da pagina anterior. Some depois de lido, menos no login, que ainda precisa saber para onde voltar. */
