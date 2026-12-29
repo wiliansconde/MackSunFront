@@ -163,10 +163,15 @@ async function search(button) {
 }
 
 /** O link do calendario traz o instrumento e os dias. O da busca traz tambem a resolucao e o formato. A pagina abre com a busca feita. */
-function searchLinked({ instrument, day, until }) {
+function searchLinked({ instrument, day, until, data }) {
     if (!day) return;
     if (choice?.instrument !== instrument) {
         result.showNothingOpen(instrument);
+        return;
+    }
+    if (data && data !== `${choice.group}|${choice.label}`) {
+        result.place.replaceChildren(card('', heading('Product unavailable'),
+            text('This product is unavailable for your profile. Choose another product or sign in with an eligible account.')));
         return;
     }
     const limit = catalog.profile === 'ADMINISTRATOR' ? until || day : addDays(day, catalog.maxDays - 1);

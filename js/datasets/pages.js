@@ -1,9 +1,8 @@
 /* As paginas de dataset, feitas para os buscadores: HTML simples, com todo o texto na pagina.
    Funcoes que so montam texto, para servir ao gerador diario e ao navegador. */
-const SITE = 'https://www.macksun.org';
+export const SITE = 'https://www.macksun.org';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const OPEN_YEARS = 3;
-const MAIN_COLUMNS = 12;
 const CENTER = { '@type': 'Organization', name: 'CRAAM, Universidade Presbiteriana Mackenzie', url: 'https://www.mackenzie.br/craam' };
 
 const e = value => String(value ?? '').replace(/[&<>"]/g, sign => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[sign]);
@@ -13,11 +12,26 @@ const listOf = names => (names.length < 2 ? names.join('') : `${names.slice(0, -
 
 export const slugOf = ({ instrument }) => instrument.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 export const pathOf = item => `/datasets/${slugOf(item)}/`;
-const nameOf = item => `${item.instrument} solar data${item.frequency ? ` at ${item.frequency}` : ''}`;
+const nameOf = item => `${item.instrument} ${hasObservations(item) ? 'data' : 'metadata'}${item.frequency ? ` at ${item.frequency}` : ''}`;
 const firstDay = ({ days }) => days[0].day;
 const lastDay = ({ days }) => days.at(-1).day;
-const formatsOf = item => unique(item.resolutions.flatMap(({ formats }) => formats).map(format => format.replace('FITS_MAP', 'FITS')));
-const textFormats = item => listOf(formatsOf(item).filter(format => format !== 'PNG'));
+const formatsOf = item => unique(item.resolutions.flatMap(({ formats }) => formats || []).map(format => format.replace('FITS_MAP', 'FITS')));
+const accessOf = ({ access }) => ({
+    PUBLIC: 'Public', REGISTERED: 'Account required', RESEARCHER: 'CRAAM access required'
+})[access] || 'Check access requirements';
+const accessSummary = item => listOf(unique(item.resolutions.map(accessOf)));
+const productsOf = item => listOf(unique(item.resolutions.map(({ group }) => group)));
+const hasObservations = item => item.resolutions.some(({ group }) => group !== 'Metadata');
+
+function coverage(item) {
+    const counts = new Map();
+    for (const { resolutions } of item.days) {
+        const groups = new Set(resolutions.map(key => key.split('|')[0]));
+        if (groups.size === 1 && groups.has('Metadata')) groups.add('Metadata only');
+        for (const group of groups) counts.set(group, (counts.get(group) || 0) + 1);
+    }
+    return [...counts].map(([group, days]) => [group, plural(days, 'day')]);
+}
 
 const cadence = label => label.split('_')[0].replace(/(\d)([a-z])/, '$1 $2');
 const originOf = label => label.split('_')[1] || '';
@@ -25,12 +39,16 @@ const originOf = label => label.split('_')[1] || '';
 function fileText(name) {
     const [group, label] = name.split('|');
     if (label === 'map') return group.toLowerCase();
-    return group === 'Science data' ? `${cadence(label)} ${originOf(label)}` : `${cadence(label)} ${group.toLowerCase()}`;
+    return [group, cadence(label), originOf(label)].filter(Boolean).join(' ');
 }
 
 /** O resumo da pagina, com o que se pesquisa: nome, assunto, frequencia, periodo e formato. */
-const summary = item => `${item.fullName} (${item.instrument}). ${item.summary} ${plural(item.days.length, 'day')} with data from ${firstDay(item)} to ${lastDay(item)}, in ${textFormats(item)}, free to download.`;
-const short = item => `${item.fullName} (${item.instrument}): solar data${item.frequency ? ` at ${item.frequency}` : ''}, ${firstDay(item).slice(0, 4)} to ${lastDay(item).slice(0, 4)}, free in ${textFormats(item)}.`;
+const summary = item => [
+    `${item.fullName || item.instrument} (${item.instrument}).`, item.summary,
+    `${plural(item.days.length, 'day')} with catalog records between ${firstDay(item)} and ${lastDay(item)}.`,
+    `Products: ${productsOf(item)}.`, formatsOf(item).length && `Formats: ${listOf(formatsOf(item))}.`
+].filter(Boolean).join(' ');
+const short = item => `${nameOf(item)}. ${productsOf(item)}. ${firstDay(item)} to ${lastDay(item)}. ${accessSummary(item)}.`;
 const paragraphs = item => (item.description || '').split(/\n\s*\n/).map(text => text.trim()).filter(Boolean);
 
 function yearsOf({ days }) {
@@ -48,19 +66,22 @@ const crumbs = names => ({ '@type': 'BreadcrumbList', itemListElement: names.map
 export function listPage(items) {
     const places = unique(items.map(({ location }) => location).filter(Boolean));
     const frequencies = listOf(items.map(({ frequency }) => frequency).filter(Boolean));
-    const about = `Solar observations by ${listOf(items.map(({ instrument }) => instrument))}: ${frequencies}. Free files in FITS and CSV for research on solar flares.`;
+    const about = items.length
+        ? `Explore scientific products from ${listOf(items.map(({ instrument }) => instrument))}.`
+        : 'No datasets are currently listed. Visit Instruments for information about the observatories.';
     return {
-        path: '/datasets/', title: 'Solar Radio Datasets in FITS and CSV | MackSun', description: about,
+        path: '/datasets/', title: 'Scientific Datasets | MackSun', description: about,
         data: { '@context': 'https://schema.org', '@graph': [
-            { '@type': 'DataCatalog', '@id': `${SITE}/#catalog`, name: 'MackSun Solar Data Portal', url: `${SITE}/datasets/`, description: about, publisher: CENTER, isAccessibleForFree: true,
-                spatialCoverage: places.map(name => ({ '@type': 'Place', name })), dataset: items.map(item => ({ '@id': SITE + pathOf(item) })) },
+            { '@type': 'DataCatalog', '@id': `${SITE}/#catalog`, name: 'MackSun Solar Data Portal', url: `${SITE}/datasets/`, description: about, publisher: CENTER,
+                spatialCoverage: places.map(name => ({ '@type': 'Place', name })), dataset: items.filter(hasObservations).map(item => ({ '@id': SITE + pathOf(item) })) },
             crumbs([['MackSun', '/'], ['Datasets', '/datasets/']])] },
-        body: `<h1>Solar datasets</h1>
-<p>Observations of the Sun by ${plural(items.length, 'ground-based telescope')}, at ${e(frequencies)}. The files are in FITS and CSV, free to download.</p>
+        body: `<h1>Scientific datasets</h1>
+<p>${e(about)}</p>
+${frequencies ? `<p>Frequencies: ${e(frequencies)}</p>` : ''}
 ${items.map(item => `<section id="${slugOf(item)}">
 <h2><a href="${pathOf(item)}">${e(nameOf(item))}</a></h2>
 <p>${e(summary(item))}</p>
-${facts([['Resolutions', unique(item.resolutions.filter(({ group }) => group === 'Science data').map(({ label }) => cadence(label))).join(', ')], ['Formats', formatsOf(item).join(', ')], ['Location', item.location]])}
+${facts([['Resolutions', unique(item.resolutions.filter(({ group }) => group === 'Science data').map(({ label }) => cadence(label))).join(', ')], ['Formats', formatsOf(item).join(', ')], ['Access', accessSummary(item)], ['Location', item.location]])}
 <p class="years">${yearsOf(item).map(([year, days]) => `<a href="${pathOf(item)}#${year}">${year} (${days.length})</a>`).join(' ')}</p>
 </section>`).join('\n')}`
     };
@@ -74,7 +95,11 @@ function monthRow(item, month, days) {
         const number = index + 1;
         const found = days.get(`${month}-${String(number).padStart(2, '0')}`);
         if (!found) return number > size ? '<td class="none"></td>' : '<td></td>';
-        const address = `/download-data.html?${new URLSearchParams({ instrument: item.instrument, day: found.day, until: found.day })}`;
+        const available = item.resolutions.filter(r => found.resolutions.includes(`${r.group}|${r.label}`));
+        const product = available.find(r => r.access === 'PUBLIC') || available.find(r => r.access === 'REGISTERED') || available[0];
+        const address = `/download-data.html?${new URLSearchParams({
+            instrument: item.instrument, data: `${product.group}|${product.label}`, day: found.day, until: found.day
+        })}`;
         return `<td><a rel="nofollow" href="${e(address)}" title="${e(`${item.instrument} ${found.day}: ${found.resolutions.map(fileText).join(', ')}`)}">${number}</a></td>`;
     });
     return `<tr><th scope="row">${MONTHS[Number(month.slice(5)) - 1]}</th>${cells.join('')}</tr>`;
@@ -90,15 +115,18 @@ function yearSection(item, [year, entries], index) {
 }
 
 function datasetOf(item, columns) {
-    const text = [item.summary, ...paragraphs(item), item.dataNotes].filter(Boolean).join(' ');
+    if (!hasObservations(item)) return {
+        '@type': 'WebPage', name: nameOf(item), url: SITE + pathOf(item), description: summary(item)
+    };
+    const text = [summary(item), ...paragraphs(item), item.dataNotes].filter(Boolean).join(' ');
     return {
         '@type': 'Dataset', '@id': SITE + pathOf(item), name: nameOf(item), alternateName: unique([item.instrument, item.fullName]),
-        description: text.length < 50 ? summary(item) : text.slice(0, 4900), url: SITE + pathOf(item),
-        keywords: ['Sun', 'solar flares', 'solar radio astronomy', 'solar physics', 'time series', item.instrument, item.frequency, ...formatsOf(item)].filter(Boolean),
-        isAccessibleForFree: true, license: item.license || undefined, citation: [item.citation, item.citationUrl].filter(Boolean).join(' ') || undefined,
+        description: text.slice(0, 4900), url: SITE + pathOf(item),
+        keywords: unique([item.instrument, item.frequency, ...item.resolutions.map(r => r.group), ...formatsOf(item)].filter(Boolean)),
+        license: item.license || undefined, citation: [item.citation, item.citationUrl].filter(Boolean).join(' ') || undefined,
         temporalCoverage: `${firstDay(item)}/${lastDay(item)}`, spatialCoverage: item.location ? { '@type': 'Place', name: item.location } : undefined,
-        creator: item.institution ? { '@type': 'Organization', name: item.institution } : CENTER, publisher: CENTER, measurementTechnique: item.fullName,
-        variableMeasured: columns.map(({ name, units, description }) => ({ '@type': 'PropertyValue', name, unitText: units[0] || undefined, description: description || undefined })),
+        publisher: CENTER,
+        variableMeasured: columns.map(({ name, units, description }) => ({ '@type': 'PropertyValue', name, unitText: units.join(', ') || undefined, description: description || undefined })),
         includedInDataCatalog: { '@type': 'DataCatalog', '@id': `${SITE}/#catalog`, name: 'MackSun Solar Data Portal', url: `${SITE}/datasets/` }
     };
 }
@@ -106,26 +134,33 @@ function datasetOf(item, columns) {
 export function instrumentPage(item, items) {
     const { instrument } = item;
     const query = new URLSearchParams({ instrument });
-    const columns = [...new Map([...item.columns].reverse().map(column => [column.name, column])).values()].reverse().slice(0, MAIN_COLUMNS);
+    const columns = item.columns.filter(column => column.description?.trim() && column.units.length && !column.manual && !/^(?:time|date|utc|flag|status|index|id|husec)(?:_|$)/i.test(column.name))
+        .sort((a, b) => a.name.localeCompare(b.name) || a.units.join().localeCompare(b.units.join()));
+    const measures = [...new Map(columns.map(column => [JSON.stringify([column.name, column.units, column.description]), column])).values()];
     const others = items.filter(other => other.instrument !== instrument);
     return {
         path: pathOf(item), title: `${nameOf(item)}, ${firstDay(item).slice(0, 4)} to ${lastDay(item).slice(0, 4)} | MackSun`, description: short(item),
-        data: { '@context': 'https://schema.org', '@graph': [datasetOf(item, columns), crumbs([['MackSun', '/'], ['Datasets', '/datasets/'], [nameOf(item), pathOf(item)]])] },
+        data: { '@context': 'https://schema.org', '@graph': [datasetOf(item, measures), crumbs([['MackSun', '/'], ['Datasets', '/datasets/'], [nameOf(item), pathOf(item)]])] },
         body: `<p class="crumbs"><a href="/datasets/">Datasets</a> / ${e(instrument)}</p>
 <h1>${e(nameOf(item))}</h1>
 <p>${e(summary(item))}</p>
 ${paragraphs(item).map(text => `<p>${e(text)}</p>`).join('\n')}
 ${item.dataNotes ? `<p><strong>Before using.</strong> ${e(item.dataNotes)}</p>` : ''}
-${facts([['Telescope', item.fullName], ['Frequencies', item.frequency], ['Period', `${firstDay(item)} to ${lastDay(item)}`], ['Location', item.location], ['Institution', item.institution], ['Access', 'Free. Some resolutions need a free account or a profile.'], ['License', item.license]])}
-<p><a href="/download-data.html?${e(query)}"><strong>Download ${e(instrument)} data</strong></a> · <a href="#days">Days with data</a></p>
-<h2>Files</h2>
-${table(['Data', 'Resolution', 'Formats', 'Content'], item.resolutions.map(({ group, label, formats, description }) => [group, label === 'map' ? 'One image per scan' : `${cadence(label)} ${originOf(label)}`, unique(formats.map(format => format.replace('FITS_MAP', 'FITS'))).join(', '), description]))}
-${columns.length ? `<h2>What is measured</h2>
-${table(['Column', 'Unit', 'Description'], columns.map(({ name, units, description }) => [name, units.join(', ') || '-', description]))}
+${facts([['Instrument', item.fullName], ['Frequencies', item.frequency], ['Period', `${firstDay(item)} to ${lastDay(item)}`], ['Location', item.location], ['Institution', item.institution], ['Access', accessSummary(item)], ['License', item.license]])}
+<p><a href="/download-data.html?${e(query)}"><strong>Explore ${e(instrument)} data</strong></a> · <a href="#days">Days with data</a></p>
+<h2>Available products</h2>
+${table(['Data', 'Resolution', 'Formats', 'Access', 'Content'], item.resolutions.map(product => [
+    product.group, product.label === 'map' ? 'Per scan' : `${cadence(product.label)} ${originOf(product.label)}`.trim(),
+    unique((product.formats || []).map(format => format.replace('FITS_MAP', 'FITS'))).join(', ') || 'Check availability',
+    accessOf(product), product.description
+]))}
+${measures.length ? `<h2>What is measured</h2>
+${table(['Column', 'Unit', 'Description'], measures.map(({ name, units, description }) => [name, units.join(', ') || '-', description]))}
 <p><a href="/pages/wiki/arquivos-telescopios.html?${e(query)}">All columns of the ${e(instrument)} files</a> · <a href="/pages/wiki/index.html?${e(query)}">Python examples</a></p>` : ''}
 ${item.citation ? `<h2>How to cite</h2>
 <p>${e(item.citation)}${item.citationUrl ? ` <a href="${e(item.citationUrl)}">${e(item.citationUrl)}</a>` : ''}</p>` : ''}
-<h2 id="days">Days with ${e(instrument)} data</h2>
+<h2 id="days">Days with ${e(instrument)} products</h2>
+${facts(coverage(item))}
 <p class="years">${yearsOf(item).map(([year]) => `<a href="#${year}">${year}</a>`).join(' ')}</p>
 ${yearsOf(item).map((year, index) => yearSection(item, year, index)).join('\n')}
 ${others.length ? `<h2>Other datasets</h2>
@@ -156,7 +191,6 @@ export function documentOf({ path, title, description, data, body }) {
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/datasets.css">
 <script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
-<script src="/js/const.js" defer></script>
 <script type="module" src="/js/datasets/refresh.js"></script>
 </head>
 <body>
