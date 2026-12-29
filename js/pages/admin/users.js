@@ -92,7 +92,7 @@ function userForm(user, reload) {
         : field('E-mail', inputOf('email', { type: 'email' }), { required: true, hint: 'The person receives a link here to create the password.' });
     const form = node('form', { className: 'form', id: 'form_usuario', noValidate: true, onsubmit: send },
         field('Name', inputOf('nome', { value: user?.fullName || '' }), { required: true }),
-        email, profileChoice(PROFILES), password?.row);
+        email, password?.row, profileChoice(PROFILES));
     const cancel = closeButton('Cancel');
     if (password) cancel.onclick = () => {
         password.clear();
