@@ -2,7 +2,7 @@ import { call } from '../../core/api.js';
 import { ADMIN_GROUPS, ADMIN_NAME, itemCard } from '../../core/layout.js';
 import { plural } from '../../core/labels.js';
 import { go } from '../../core/routes.js';
-import { card, heading, link, node, part, press, text } from '../../core/ui.js';
+import { card, heading, link, node, part, press, text, toast } from '../../core/ui.js';
 
 const ADMINISTRATION_HELP = {
     title: 'How to use the administration', intro: 'Start here. The page shows what waits for your decision, and opens everything you can manage.',
@@ -18,12 +18,21 @@ const ADMINISTRATION_HELP = {
 
 export default async function render() {
     const [pending, instruments] = await Promise.all([call('admin/pending'), call('admin/instruments')]);
+    const resetCache = press('Reset public cache', async () => {
+        if (!window.confirm('Clear the cached public instruments and solar flares?')) return;
+        try {
+            await call('admin/cache/reset', { method: 'POST' });
+            toast('Public cache cleared.');
+        } catch (error) {
+            toast(error.message);
+        }
+    }, 'danger-solid');
     const waiting = ADMIN_GROUPS.flatMap(([, items]) => items).filter(item => pending[item.waiting]);
     const notes = [
         ...instruments.filter(({ registered }) => !registered).map(({ instrument }) => [`${instrument} arrived from the pipeline and is not registered yet.`, 'Open Instruments', 'admin-instruments']),
         ...instruments.filter(({ registered, toExplain }) => registered && toExplain).map(({ instrument, toExplain }) => [`${instrument}: ${plural(toExplain, 'field')} without an explanation.`, 'Open Instruments', 'admin-instruments']),
         ...(pending.failedFiles ? [[`${plural(pending.failedFiles, 'original file')} failed in the pipeline.`, 'Open Processing history', 'processing']] : [])];
-    return card('', heading(ADMIN_NAME, { help: ADMINISTRATION_HELP }), text('What needs you, and everything you can manage in the portal.', 'intro'),
+    return card('', heading(ADMIN_NAME, { help: ADMINISTRATION_HELP, action: resetCache }), text('What needs you, and everything you can manage in the portal.', 'intro'),
         part('Waiting for you', waiting.length ? node('div', { className: 'esperando' }, ...waiting.map(item => node('article', {}, node('strong', { textContent: pending[item.waiting] }), node('h3', { textContent: item.name }), text(item.about), press('Review', () => go(item.page)))))
             : text('Nothing is waiting for you.', 'notice notice-ok')),
         notes.length > 0 && part('Worth a look', node('ul', { className: 'list' }, ...notes.map(([what, name, page]) => node('li', {}, `${what} `, link(name, page))))),
