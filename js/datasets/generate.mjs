@@ -29,29 +29,19 @@ const items = (await fromBack()).sort((a, b) => a.instrument.localeCompare(b.ins
 const testInstrument = item => item.instrument.toUpperCase() === 'ZZTESTE';
 const scientific = items.filter(item => !testInstrument(item));
 const pages = [listPage(scientific), ...scientific.map(item => instrumentPage(item, scientific))];
-const about = readFileSync('about.html', 'utf8')
-    .replace(/<!-- dataset-link -->.*?<!-- \/dataset-link -->/g, '')
-    .replace(/<!-- generated-instruments -->[\s\S]*?<!-- \/generated-instruments -->/g, '');
+const about = readFileSync('about.html', 'utf8');
 const instruments = new Map(scientific.map(item => [slugOf(item), item]));
-const catalog = about.replace(/(<article id="instrument-([a-z0-9-]+)">)([\s\S]*?)(<\/article>)/g, (entry, start, slug, body, end) => {
-    const item = instruments.get(slug);
-    if (!item) return entry;
-    instruments.delete(slug);
-    const updated = body.replace('<a href="/contact-and-support.html">',
-        `<!-- dataset-link --><a href="${pathOf(item)}">Explore data</a> · <!-- /dataset-link --><a href="/contact-and-support.html">`);
-    return start + updated + end;
-});
-const extra = [...instruments.values()].map(item => {
-    const name = item.fullName || item.instrument;
-    const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-    return `                    <article id="instrument-${slugOf(item)}">
-                        <h3>${escape(name)}</h3>
-                        <p>${escape(item.summary || item.description || item.instrument)}</p>
-                        <p><a href="${pathOf(item)}">Explore data</a></p>
-                    </article>`;
-}).join('\n');
-const aboutPage = catalog.replace('<!-- instruments:end -->', () =>
-    `<!-- generated-instruments -->${extra}<!-- /generated-instruments --><!-- instruments:end -->`);
+const aboutPage = about.replace(
+    /(<article class="tech-card" id="instrument-([a-z0-9-]+)"[^>]*>[\s\S]*?<!-- instrument-access:start -->)[\s\S]*?(<!-- instrument-access:end -->)/g,
+    (entry, start, slug, end) => {
+        const item = instruments.get(slug);
+        const availability = item ? 'Dataset in MackSun' : 'No dataset listed in MackSun';
+        const path = item ? pathOf(item) : '/contact-and-support.html';
+        const label = item ? 'Explore instrument data' : 'Ask about data access';
+        return start + '<div class="instrument-access"><span class="availability">' + availability +
+            '</span><a href="' + path + '">' + label + ' →</a></div>' + end;
+    }
+);
 
 const paths = new Set();
 const documents = pages.map(page => {
