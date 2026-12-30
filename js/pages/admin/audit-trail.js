@@ -1,17 +1,18 @@
 import { call } from '../../core/api.js';
 import { formatMoment } from '../../core/labels.js';
 import { withQuery } from '../../core/routes.js';
-import { badgeOf, busy, byId, card, choiceOf, dataTable, failed, heading, inputOf, node, pager, press, submit, text, withDates, withIcon } from '../../core/ui.js';
+import { busy, byId, card, choiceOf, dataTable, failed, heading, inputOf, node, pager, press, submit, text, withDates, withIcon } from '../../core/ui.js';
 import { PORTAL } from './common.js';
 
-const FIELDS = ['who', 'action', 'object', 'contains', 'from'];
+const FIELDS = ['who', 'action', 'object', 'contains', 'from', 'to'];
 const AUDIT_HELP = {
     title: 'How to use the Audit trail', intro: 'Everything that an administrator changed in the portal, from the newest to the oldest. This page only shows: nothing here can be changed or erased.',
-    steps: ['Choose the filters and Search.', 'Choose what changed to open the old and the new values.', 'To bring something back, copy the old value and save it again in its own page.'],
+    steps: ['Choose the filters and Search.', 'Choose See changes to open the old and the new values.', 'To bring something back, copy the old value and save it again in its own page.'],
     items: [
-        ['Who approved or rejected something?', 'Write approved or rejected in Contains. The line shows the change, such as status: PENDING → APPROVED.'],
+        ['Who approved or rejected something?', 'Write approved or rejected in Contains. Then choose See changes, which shows the change, such as status from PENDING to APPROVED.'],
+        ['Where does Contains look?', 'In the item, and in the names and the values, old and new, of the fields that changed.'],
         ['What are Action and Object?', 'The names that the database uses. Action is insert, update or delete. Object is the collection, such as flares or users.'],
-        ['Why does a deleted user appear as update?', 'The portal keeps the account and marks it as deleted. The line shows deleted: false → true.'],
+        ['Why does a deleted user appear as update?', 'The portal keeps the account and marks it as deleted. See changes shows deleted from false to true.'],
         ['Why are there two lines for one thing that I did?', 'One line is one object in the database. Approving a request changes the request and creates the account.']],
     know: [
         ['Can I see an old password?', 'No. The audit only shows that it changed. For a photo, it shows the size.'],
@@ -28,25 +29,31 @@ function details({ items, changes }) {
     return node('tr', { className: 'audit-details' }, node('td', { colSpan: 6 }, items.length > 1 && node('p', { className: 'audit-items', textContent: items.join('\n') }), table));
 }
 
-/** A primeira mudanca, e quantas mais existem. O resto abre na linha de baixo. */
-function summary(record) {
-    const [{ field, oldValue, newValue }, ...others] = record.changes;
-    const button = node('button', { type: 'button', className: 'audit-open', onclick: () => {
+/** O antes e depois abre na linha de baixo. */
+function changesLink(record) {
+    const button = node('button', { type: 'button', className: 'audit-open', textContent: `See changes (${record.changes.length})`, title: record.changes.map(({ field }) => field).join(', '), onclick: () => {
         const row = button.closest('tr');
         const isOpen = row.classList.toggle('is-open');
         button.setAttribute('aria-expanded', String(isOpen));
         if (isOpen) row.after(details(record));
         else row.nextSibling.remove();
-    } }, node('span', { textContent: `${field}: ${oldValue || 'empty'} → ${newValue || 'empty'}` }), others.length > 0 && node('b', { textContent: `+${others.length}` }));
-    button.title = record.changes.map(change => change.field).join(', ');
+    } });
     button.setAttribute('aria-expanded', 'false');
     return button;
 }
 
+/** O principal em cima e o complemento pequeno embaixo. O que nao cabe fica no tooltip. */
+const stacked = (main, more, title) => node('div', { className: 'audit-cell', title }, main, more && node('small', { textContent: more }));
+
+function itemCell({ items }) {
+    const [first, ...rest] = items[0].split(', ');
+    return stacked(first, [...rest, ...(items.length > 1 ? [`and ${items.length - 1} more`] : [])].join(', '), items.join('\n'));
+}
+
 const columns = names => [
-    { text: 'When (UTC)', cell: ({ when }) => formatMoment(when) }, { text: 'Who', cell: ({ who }) => node('div', { className: 'audit-who', title: who }, names[who] || who, names[who] && node('small', { textContent: who })) },
-    { text: 'Action', cell: ({ action }) => badgeOf(action) }, { text: 'Object', cell: ({ object }) => object.replaceAll('_', '_\u200b') },
-    { text: 'Item', cell: ({ items }) => node('div', { className: 'audit-item', title: items.join('\n') }, node('span', { textContent: items[0] }), items.length > 1 && node('b', { textContent: `+${items.length - 1}` })) }, { text: 'What changed', cell: summary }];
+    { text: 'When (UTC)', cell: ({ when }) => formatMoment(when) }, { text: 'Who', cell: ({ who }) => stacked(names[who] || who, names[who] && who, who) },
+    { text: 'Action', cell: ({ action }) => action }, { text: 'Object', cell: ({ object }) => stacked(object, '', object) },
+    { text: 'Item', cell: itemCell }, { text: 'Changes', cell: changesLink }];
 
 /** As opcoes dos filtros vem dos registros: uma colecao nova aparece sozinha. */
 export default async function render() {
@@ -62,11 +69,12 @@ export default async function render() {
     const search = button => busy(button, load, message => list.replaceChildren(failed(new Error(message))));
     const first = button => { page = 0; search(button); };
     const label = (name, control) => node('label', {}, name, control);
-    const choice = name => choiceOf(`audit_${name}`, [['', 'All'], ...options[name]]);
+    const choice = (name, values) => choiceOf(`audit_${name}`, [['', 'All'], ...values]);
     setTimeout(search);
-    return card('', heading('Audit trail', { help: AUDIT_HELP }), text('Who changed what in the administration. Choose what changed to see the values before and after.', 'intro'),
+    return card('', heading('Audit trail', { help: AUDIT_HELP }), text('Who changed what in the administration. Choose See changes to see the values before and after.', 'intro'),
         withDates(node('form', { className: 'filters', onsubmit: event => { event.preventDefault(); first(event.submitter); } },
-            label('Who', choiceOf('audit_who', [['', 'All'], ...options.who.map(who => [who, names[who] || who])])), label('Action', choice('action')), label('Object', choice('object')),
-            label('Contains', inputOf('audit_contains', { placeholder: 'approved' })), label('From', inputOf('audit_from', { type: 'date' })),
+            label('Who', choice('who', options.who.map(who => [who, names[who] || who]))), label('Action', choice('action', options.action)), label('Object', choice('object', options.object)),
+            label('Contains', inputOf('audit_contains', { placeholder: 'approved' })),
+            node('div', { className: 'filters-period' }, label('From', inputOf('audit_from', { type: 'date' })), label('To', inputOf('audit_to', { type: 'date' }))),
             node('div', { className: 'filters-actions' }, press('Clear', () => { FIELDS.forEach(name => { byId(`audit_${name}`).value = ''; }); first(); }, 'outline'), withIcon('search', submit('Search', ''))))), list);
 }
