@@ -18,6 +18,8 @@ const listOf = names => (names.length < 2 ? names.join('') : `${names.slice(0, -
 export const slugOf = ({ instrument }) => instrument.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 export const pathOf = item => `/datasets/${slugOf(item)}/`;
 const nameOf = item => `${item.instrument} ${hasObservations(item) ? 'data' : 'metadata'}${item.frequency ? ` at ${item.frequency}` : ''}`;
+/** O titulo comeca pelo que se pesquisa e traz o nome completo: a sigla sozinha se confunde com a de outros telescopios. */
+const headingOf = item => `Solar ${hasObservations(item) ? 'data' : 'metadata'}${item.frequency ? ` at ${item.frequency}` : ''}: ${item.fullName ? `${item.fullName} (${item.instrument})` : item.instrument}`;
 const firstDay = ({ days }) => days[0].day;
 const lastDay = ({ days }) => days.at(-1).day;
 const formatsOf = item => unique(item.resolutions.flatMap(({ formats }) => formats || []).map(format => format.replace('FITS_MAP', 'FITS')));
@@ -53,7 +55,7 @@ const summary = item => [
     `${plural(item.days.length, 'day')} with catalog records between ${firstDay(item)} and ${lastDay(item)}.`,
     `Products: ${productsOf(item)}.`, formatsOf(item).length && `Formats: ${listOf(formatsOf(item))}.`
 ].filter(Boolean).join(' ');
-const short = item => `${nameOf(item)}. ${productsOf(item)}. ${firstDay(item)} to ${lastDay(item)}. ${accessSummary(item)}.`;
+const short = item => [item.summary || `${nameOf(item)}.`, `${formatsOf(item).length ? `${listOf(formatsOf(item))} files` : 'Files'} from ${firstDay(item).slice(0, 4)} to ${lastDay(item).slice(0, 4)}, by day and time resolution.`].join(' ');
 const paragraphs = item => (item.description || '').split(/\n\s*\n/).map(text => text.trim()).filter(Boolean);
 
 function yearsOf({ days }) {
@@ -72,19 +74,19 @@ export function listPage(items) {
     const places = unique(items.map(({ location }) => location).filter(Boolean));
     const frequencies = listOf(items.map(({ frequency }) => frequency).filter(Boolean));
     const about = items.length
-        ? `Explore scientific products from ${listOf(items.map(({ instrument }) => instrument))}.`
+        ? `Solar observations from ${listOf(items.map(item => (item.frequency ? `${item.instrument} (${item.frequency})` : item.instrument)))}. Files by day and time resolution.`
         : 'No datasets are currently listed. Visit Instruments for information about the observatories.';
     return {
-        path: '/datasets/', title: 'Scientific Datasets | MackSun', description: about,
+        path: '/datasets/', title: 'Solar Datasets by Instrument and Frequency | MackSun', description: about,
         data: { '@context': 'https://schema.org', '@graph': [
             { '@type': 'DataCatalog', '@id': `${SITE}/#catalog`, name: 'MackSun Solar Data Portal', url: `${SITE}/datasets/`, description: about, publisher: CENTER,
                 spatialCoverage: places.map(name => ({ '@type': 'Place', name })), dataset: items.filter(hasObservations).map(item => ({ '@id': SITE + pathOf(item) })) },
             crumbs([['MackSun', '/'], ['Datasets', '/datasets/']])] },
-        body: `<h1>Scientific datasets</h1>
+        body: `<h1>Solar datasets</h1>
 <p>${e(about)}</p>
 ${frequencies ? `<p>Frequencies: ${e(frequencies)}</p>` : ''}
 ${items.map(item => `<section id="${slugOf(item)}">
-<h2><a href="${pathOf(item)}">${e(nameOf(item))}</a></h2>
+<h2><a href="${pathOf(item)}">${e(headingOf(item))}</a></h2>
 <p>${e(summary(item))}</p>
 ${facts([['Resolutions', unique(item.resolutions.filter(({ group }) => group === 'Science data').map(({ label }) => cadence(label))).join(', ')], ['Formats', formatsOf(item).join(', ')], ['Access', accessSummary(item)], ['Location', item.location]])}
 <p class="years">${yearsOf(item).map(([year, days]) => `<a href="${pathOf(item)}#${year}">${year} (${days.length})</a>`).join(' ')}</p>
@@ -121,11 +123,11 @@ function yearSection(item, [year, entries], index) {
 
 function datasetOf(item, columns) {
     if (!hasObservations(item)) return {
-        '@type': 'WebPage', name: nameOf(item), url: SITE + pathOf(item), description: summary(item)
+        '@type': 'WebPage', name: headingOf(item), url: SITE + pathOf(item), description: summary(item)
     };
     const text = [summary(item), ...paragraphs(item), item.dataNotes].filter(Boolean).join(' ');
     return {
-        '@type': 'Dataset', '@id': SITE + pathOf(item), name: nameOf(item), alternateName: unique([item.instrument, item.fullName]),
+        '@type': 'Dataset', '@id': SITE + pathOf(item), name: headingOf(item), alternateName: unique([item.instrument, item.fullName]),
         description: text.slice(0, 4900), url: SITE + pathOf(item),
         keywords: unique([item.instrument, item.frequency, ...item.resolutions.map(r => r.group), ...formatsOf(item)].filter(Boolean)),
         license: licenseOf(item).url || licenseOf(item).name, citation: [item.citation, item.citationUrl].filter(Boolean).join(' ') || undefined,
@@ -144,10 +146,10 @@ export function instrumentPage(item, items) {
     const measures = [...new Map(columns.map(column => [JSON.stringify([column.name, column.units, column.description]), column])).values()];
     const others = items.filter(other => other.instrument !== instrument);
     return {
-        path: pathOf(item), title: `${nameOf(item)}, ${firstDay(item).slice(0, 4)} to ${lastDay(item).slice(0, 4)} | MackSun`, description: short(item),
+        path: pathOf(item), title: `${headingOf(item)} | MackSun`, description: short(item),
         data: { '@context': 'https://schema.org', '@graph': [datasetOf(item, measures), crumbs([['MackSun', '/'], ['Datasets', '/datasets/'], [nameOf(item), pathOf(item)]])] },
         body: `<p class="crumbs"><a href="/datasets/">Datasets</a> / ${e(instrument)}</p>
-<h1>${e(nameOf(item))}</h1>
+<h1>${e(headingOf(item))}</h1>
 <p>${e(summary(item))}</p>
 ${paragraphs(item).map(text => `<p>${e(text)}</p>`).join('\n')}
 ${item.dataNotes ? `<p><strong>Before using.</strong> ${e(item.dataNotes)}</p>` : ''}
