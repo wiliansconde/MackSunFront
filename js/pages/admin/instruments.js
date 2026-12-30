@@ -4,7 +4,7 @@ import { calendarOf } from '../../core/calendar.js';
 import { codesOf, loadCodes } from '../../core/codes.js';
 import { closeHelp, helpButton } from '../../core/help.js';
 import { SERIES, cadenceList, cadenceText, formatMoment, originOf, productText, resolutionText } from '../../core/labels.js';
-import { badgeOf, byId as $, closeModals, guardUnsaved, node, openModal, press } from '../../core/ui.js';
+import { badgeOf, byId as $, closeButton, closeModals, dialog, guardUnsaved, node, openModal, press, text as paragraph } from '../../core/ui.js';
 import { ACCESS_LEVELS, GUIDE } from './instrument-guide.js';
 import { LIST, follow, setExamples, toggleBlockHelp, toggleListHelp } from './instrument-help.js';
 import { PREVIEWS } from './instrument-previews.js';
@@ -24,6 +24,19 @@ let kind = 'column';     // o que o grid mostra: colunas do dado ou campos do ca
 let columns = [];        // as colunas do instrumento aberto, com o que ja foi mudado e ainda nao salvo
 
 // Lista
+
+/** Aqui nao se cria instrumento: sem o pipeline, ele nunca teria dado. O popup diz por onde comecar. */
+function howToAdd() {
+    const step = (name, what) => node('li', {}, node('strong', { textContent: `${name} ` }), what);
+    dialog('How to add an instrument', [
+        paragraph('A new instrument starts in the pipeline, not on this page. The pipeline is what reads the files of the telescope and creates the data, so an instrument created here would never have anything to download.'),
+        node('ol', { className: 'help-steps' },
+            step('In the pipeline:', 'whoever takes care of it creates the plugin, which reads the original files, and the catalog, with the resolutions and the formats.'),
+            step('JOB 05:', 'sends the instrument to the portal. It can come before the first data.'),
+            step('On this page:', 'the instrument appears in the list by itself, as Not registered. Visitors do not see it yet.'),
+            step('You:', 'choose Register, write the texts, add the photo and choose who can search each resolution.')),
+        paragraph('If the instrument is ready in the pipeline and is not in the list, JOB 05 has not run since then.', 'notice')], closeButton());
+}
 
 async function load() {
     try {
@@ -534,7 +547,7 @@ export default async function render() {
     ['input', 'change', 'click'].forEach(type => form.addEventListener(type, () => setTimeout(() => { if (current) refresh(); })));
     $('btn_cancelar_exclusao').addEventListener('click', closeModals);
     $('btn_confirmar_exclusao').addEventListener('click', remove);
-    load();$('ajuda_lista').append(helpButton(LIST, toggleListHelp));
+    load();$('ajuda_lista').append(press('How to add an instrument', howToAdd, 'outline'), helpButton(LIST, toggleListHelp));
     $('previa_conteudo').addEventListener('click', event => { if (event.target.closest('a')) event.preventDefault(); });
     guardUnsaved(() => !$('tela_edicao').hidden && snapshot() !== saved);
     await load();
