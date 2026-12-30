@@ -5,6 +5,11 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const OPEN_YEARS = 3;
 const CENTER = { '@type': 'Organization', name: 'CRAAM, Universidade Presbiteriana Mackenzie', url: 'https://www.mackenzie.br/craam' };
 
+const AUTHOR = { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'MackSun Solar Data Portal', url: `${SITE}/`, parentOrganization: CENTER };
+// Vale para todo instrumento sem licenca propria no cadastro.
+const LICENSE = { name: 'Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)', url: 'https://creativecommons.org/licenses/by-nc/4.0/' };
+const licenseOf = ({ license }) => (license ? { name: license, url: license.match(/https?:\/\/[^\s,;)]+/)?.[0] } : LICENSE);
+
 const e = value => String(value ?? '').replace(/[&<>"]/g, sign => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[sign]);
 const unique = list => [...new Set(list)];
 const plural = (count, name) => `${count.toLocaleString('en-US')} ${name}${count === 1 ? '' : 's'}`;
@@ -123,9 +128,9 @@ function datasetOf(item, columns) {
         '@type': 'Dataset', '@id': SITE + pathOf(item), name: nameOf(item), alternateName: unique([item.instrument, item.fullName]),
         description: text.slice(0, 4900), url: SITE + pathOf(item),
         keywords: unique([item.instrument, item.frequency, ...item.resolutions.map(r => r.group), ...formatsOf(item)].filter(Boolean)),
-        license: item.license || undefined, citation: [item.citation, item.citationUrl].filter(Boolean).join(' ') || undefined,
+        license: licenseOf(item).url || licenseOf(item).name, citation: [item.citation, item.citationUrl].filter(Boolean).join(' ') || undefined,
         temporalCoverage: `${firstDay(item)}/${lastDay(item)}`, spatialCoverage: item.location ? { '@type': 'Place', name: item.location } : undefined,
-        publisher: CENTER,
+        creator: AUTHOR, publisher: CENTER, measurementTechnique: item.technique || undefined,
         variableMeasured: columns.map(({ name, units, description }) => ({ '@type': 'PropertyValue', name, unitText: units.join(', ') || undefined, description: description || undefined })),
         includedInDataCatalog: { '@type': 'DataCatalog', '@id': `${SITE}/#catalog`, name: 'MackSun Solar Data Portal', url: `${SITE}/datasets/` }
     };
@@ -146,8 +151,8 @@ export function instrumentPage(item, items) {
 <p>${e(summary(item))}</p>
 ${paragraphs(item).map(text => `<p>${e(text)}</p>`).join('\n')}
 ${item.dataNotes ? `<p><strong>Before using.</strong> ${e(item.dataNotes)}</p>` : ''}
-${facts([['Instrument', item.fullName], ['Frequencies', item.frequency], ['Period', `${firstDay(item)} to ${lastDay(item)}`], ['Location', item.location], ['Institution', item.institution], ['Access', accessSummary(item)], ['License', item.license]])}
-<p><a href="/download-data.html?${e(query)}"><strong>Explore ${e(instrument)} data</strong></a> · <a href="#days">Days with data</a></p>
+${facts([['Instrument', item.fullName], ['Frequencies', item.frequency], ['Measurement', item.technique], ['Period', `${firstDay(item)} to ${lastDay(item)}`], ['Location', item.location], ['Institution', item.institution], ['Access', accessSummary(item)], ['Author', AUTHOR.name], ['License', licenseOf(item).name]])}
+${licenseOf(item) === LICENSE ? `<p>Free for research and other non-commercial use, with credit to the source. <a rel="license" href="${e(licenseOf(item).url)}">Read the license</a></p>\n` : ''}<p><a href="/download-data.html?${e(query)}"><strong>Explore ${e(instrument)} data</strong></a> · <a href="#days">Days with data</a></p>
 <h2>Available products</h2>
 ${table(['Data', 'Resolution', 'Formats', 'Access', 'Content'], item.resolutions.map(product => [
     product.group, product.label === 'map' ? 'Per scan' : `${cadence(product.label)} ${originOf(product.label)}`.trim(),

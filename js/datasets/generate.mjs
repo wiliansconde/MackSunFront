@@ -27,9 +27,14 @@ async function fromBack() {
 // Não republicar uma cópia antiga após mudança de acesso ou retirada de produto.
 const items = (await fromBack()).sort((a, b) => a.instrument.localeCompare(b.instrument));
 const testInstrument = item => item.instrument.toUpperCase() === 'ZZTESTE';
-const scientific = items.filter(item => !testInstrument(item));
-const pages = [listPage(scientific), ...scientific.map(item => instrumentPage(item, scientific))];
 const about = readFileSync('about.html', 'utf8');
+/** A tecnica de medicao fica escrita uma vez so, na ficha do instrumento no About. */
+function techniqueOf(item) {
+    const card = about.split(`id="instrument-${slugOf(item)}"`)[1]?.split('</article>')[0];
+    return card?.match(/<dt>Measurement<\/dt><dd>([^<]+)<\/dd>/)?.[1].replace(/&amp;/g, '&');
+}
+const scientific = items.filter(item => !testInstrument(item)).map(item => ({ ...item, technique: techniqueOf(item) }));
+const pages = [listPage(scientific), ...scientific.map(item => instrumentPage(item, scientific))];
 const instruments = new Map(scientific.map(item => [slugOf(item), item]));
 const aboutPage = about.replace(
     /(<article class="tech-card" id="instrument-([a-z0-9-]+)"[^>]*>[\s\S]*?<!-- instrument-access:start -->)[\s\S]*?(<!-- instrument-access:end -->)/g,
