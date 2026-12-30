@@ -47,7 +47,7 @@ const AREAS = [
 const menuPage = page => ({ 'edit-code': 'admin-codes', 'user-manual-pt': 'user-manual', 'admin-manual-pt': 'admin-manual' }[page] || page);
 const areaOf = page => AREAS.find(({ groups }) => groups.some(([, items]) => items.some(item => item.page === menuPage(page))));
 export const isAdminPage = page => areaOf(page)?.name === ADMIN_NAME;
-export const iconOf = page => html(`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AREA_ICONS[page]}</svg>`).firstElementChild;
+const iconOf = page => html(`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AREA_ICONS[page]}</svg>`).firstElementChild;
 
 /** O cartao de uma pagina, na abertura da area dela. */
 export const itemCard = item => node('a', { href: urlOf(item.page) }, iconOf(item.page), node('span', {}, node('strong', { textContent: item.name }), node('small', { textContent: item.about })));

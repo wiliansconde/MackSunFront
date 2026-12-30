@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync, unlinkSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadDatasets } from './data.js';
 import { documentOf, instrumentPage, listPage, SITE, slugOf, pathOf } from './pages.js';
 
@@ -66,11 +66,7 @@ const documents = pages.map(page => {
 
 const base = readFileSync('sitemap.xml', 'utf8');
 const previous = [...base.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-const retired = previous.filter(url => url.startsWith(`${SITE}/datasets/`))
-    .map(url => new URL(url).pathname)
-    .filter(path => /^\/datasets\/[a-z0-9-]+\/$/.test(path) && !paths.has(path));
-const urls = new Set(previous
-    .filter(url => !url.startsWith(`${SITE}/datasets/`)));
+const urls = new Set(previous);
 for (const page of pages) urls.add(SITE + page.path);
 for (const url of urls) {
     if (!url.startsWith(SITE + '/')) throw new Error(`Unexpected sitemap host: ${url}`);
@@ -104,12 +100,7 @@ for (const { path, html } of documents) {
     mkdirSync(`.${path}`, { recursive: true });
     writeFileSync(`.${path}index.html`, html);
 }
-for (const path of retired) {
-    const file = `.${path}index.html`;
-    if (existsSync(file) && readFileSync(file, 'utf8').includes('src="/js/datasets/refresh.js"')) unlinkSync(file);
-}
 writeFileSync('about.html', aboutPage);
-writeFileSync('datasets/data.json', JSON.stringify(scientific));
 writeFileSync('sitemap.xml', sitemap);
 writeFileSync('llms.txt', llms);
 console.log(`Generated ${pages.length} dataset pages and ${urls.size} unique sitemap entries.`);

@@ -60,7 +60,7 @@ const openTheFile = reader => [node('h2', { textContent: 'Open the file' }), nod
         list(['What each column means, and its unit: ', link('Columns and file format', 'columns'), '.'], ['FITS and plots, on your computer or in Google Colab: ', link('Code examples', 'code-examples'), '.'])),
     reader ? code(reader) : link('Code examples', 'code-examples'))];
 
-const moreHelp = () => node('p', { className: 'guide-more' }, 'Do you have a question about the search, the files or your account? See ', link('Help', 'help'), '.');
+const moreHelp = () => node('p', {}, 'Do you have a question about the search, the files or your account? See ', link('Help', 'help'), '.');
 
 export default async function render() {
     const codes = await loadCodes();

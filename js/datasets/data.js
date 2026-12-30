@@ -1,4 +1,4 @@
-/* Metadados públicos compartilhados pelas páginas e pelo catálogo. */
+/* O que as páginas de dataset mostram, lido das rotas públicas do back. */
 export async function loadDatasets(get) {
     const instruments = await get('public/instruments');
     if (!Array.isArray(instruments)) throw new Error('Invalid instrument catalog.');

@@ -19,7 +19,7 @@ export function renderFilesPage(prefix, item, wanted, showChoices = buttonsIn(`$
     const { columns: all, notes, layouts } = item;
     const columns = all.filter(({ removed, kind }) => !removed && kind === 'column');
     const header = all.filter(({ removed, kind }) => !removed && kind === 'header');
-    const block = (title, ...content) => node('section', { className: 'publica_arquivo' }, node('h2', { className: 'titulo_telescopio', textContent: title }), ...content);
+    const block = (title, ...content) => node('section', { className: 'publica_arquivo' }, node('h2', { textContent: title }), ...content);
     const keyOf = ({ group, label }) => `${group}|${label}`;
     const products = item.resolutions.filter(entry => layouts.some(layout => layout.resolutions.includes(keyOf(entry))))
         .sort((a, b) => (a.group === SERIES ? 0 : 1) - (b.group === SERIES ? 0 : 1) || milliseconds(a.label) - milliseconds(b.label));

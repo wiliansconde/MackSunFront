@@ -14,7 +14,7 @@ export function passwordField(id, label, { fresh } = {}) {
     line.append(input, show);
     return box;
 }
-export const passwordError = value => (!value.trim() ? 'Enter a password.' : value.length < MIN_PASSWORD ? `Use at least ${MIN_PASSWORD} characters. This one has ${value.length}.` : '');
+const passwordError = value => (!value.trim() ? 'Enter a password.' : value.length < MIN_PASSWORD ? `Use at least ${MIN_PASSWORD} characters. This one has ${value.length}.` : '');
 
 const REVIEW = 'An administrator reads each request. The answer arrives by e-mail.';
 export const PROFILE_HELP = {
@@ -25,7 +25,7 @@ export const PROFILE_HELP = {
 export const UPGRADE_HELP = { ...PROFILE_HELP, items: PROFILES.map(([, name, opens, who]) => [name, [`What it opens: ${opens}`, `Who it is for: ${who}`]]) };
 const JUSTIFICATION_SIZE = 2000;
 export function justification() {
-    const left = node('p', { className: 'hint counter' });
+    const left = node('p', { className: 'hint' });
     const count = () => { left.textContent = `${(JUSTIFICATION_SIZE - area.value.length).toLocaleString('en-US')} characters left`; };
     const area = node('textarea', { id: 'justificativa', rows: 4, maxLength: JUSTIFICATION_SIZE, oninput: count });
     const box = field('Justification', area, { required: true, hint: 'What you study and what you want to do with the data.' });

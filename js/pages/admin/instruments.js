@@ -56,7 +56,7 @@ function status(item) {
 }
 
 function row(item) {
-    const tr = document.createElement('tr');
+    const tr = node('tr');
     const [text, style] = status(item);
     const cells = [item.registered ? item.order : '-', item.instrument, '', cadenceList(item.resolutions) || '-',
         item.firstDay ? `${item.firstDay} to ${item.lastDay}` : '-', ''];
@@ -64,7 +64,7 @@ function row(item) {
     tr.cells[2].append(badgeOf(text, style));
     if (item.registered && item.resolutions.some(({ decided }) => !decided)) tr.cells[2].append(' ', badgeOf('New resolution', 'badge-wait'));
     if (item.registered && item.toExplain) tr.cells[2].append(' ', badgeOf(`${item.toExplain} to explain`, 'badge-wait'));
-    const actions = Object.assign(document.createElement('div'), { className: 'actions' });
+    const actions = node('div', { className: 'actions' });
     actions.append(press(item.registered ? 'Edit' : 'Register', () => open(item)));
     if (item.registered) actions.append(press('Delete', () => askDelete(item), 'danger'));
     tr.cells[5].append(actions);
@@ -237,8 +237,7 @@ function refresh() {
     if (changed) {
         showMessage($('mensagem_modal'), 'You have unsaved changes.');
         $('mensagem_modal').className = 'por_salvar';
-    }
-    else if ($('mensagem_modal').textContent.startsWith('You have')) showMessage($('mensagem_modal'), '');
+    } else if ($('mensagem_modal').textContent.startsWith('You have')) showMessage($('mensagem_modal'), '');
     const count = (id, total, text) => {
         const mark = $(`menu_${id}`).querySelector('.count');
         mark.hidden = !total;
@@ -281,8 +280,8 @@ function renderColumns() {
     $('removidas').hidden = !removed.length;
     $('removidas').querySelector('summary').textContent = `Hidden from the page (${removed.length})`;
     $('lista_removidas').replaceChildren(...removed.map(column => {
-        const line = document.createElement('li');
-        line.append(Object.assign(document.createElement('strong'), { textContent: column.name }), ' ',
+        const line = node('li');
+        line.append(node('strong', { textContent: column.name }), ' ',
             press('Show again', () => { column.removed = false; renderColumns(); }));
         return line;
     }));
@@ -308,8 +307,6 @@ function renderPlaces() {
 
 function countColumns() {
     const shown = documented().filter(column => isHere(column));
-
-
     $('colunas_texto').textContent = `${shown.length} rows. ${shown.some(isMissing) ? `${shown.filter(isMissing).length} without explanation` : 'All have an explanation'}`;
 }
 
@@ -347,20 +344,20 @@ function includeColumn() {
     $('tbody_colunas').lastElementChild.scrollIntoView({ block: 'center' });
 }
 
-const line = text => Object.assign(document.createElement('div'), { textContent: text });
+const line = text => node('div', { textContent: text });
 
 function field(label, value, onInput, tag = 'textarea') {
-    const box = Object.assign(document.createElement('label'), { textContent: label });
-    const input = Object.assign(document.createElement(tag), { value, oninput: () => onInput(input.value) });
+    const box = node('label', { textContent: label });
+    const input = node(tag, { value, oninput: () => onInput(input.value) });
     box.append(' ', input);
     return box;
 }
 
 function renderFiles() {
     $('lista_arquivos').replaceChildren(...files.map(file => {
-        const box = Object.assign(document.createElement('div'), { className: 'linha_arquivo' });
-        const name = Object.assign(document.createElement('div'), {});
-        name.append(Object.assign(document.createElement('strong'), { textContent: file.name }), line(file.resolutions.map(productText).join(', ')));
+        const box = node('div', { className: 'linha_arquivo' });
+        const name = node('div');
+        name.append(node('strong', { textContent: file.name }), line(file.resolutions.map(productText).join(', ')));
         const input = field('', file.description, value => { file.description = value; });
         input.querySelector('textarea').rows = 2;
         input.querySelector('textarea').setAttribute('aria-label', `Description of ${file.name}`);
@@ -371,8 +368,8 @@ function renderFiles() {
 
 function renderNotes() {
     $('lista_notas').replaceChildren(...notes.map((note, index) => {
-        const box = Object.assign(document.createElement('div'), { className: 'nota' });
-        const actions = Object.assign(document.createElement('div'), { className: 'actions' });
+        const box = node('div', { className: 'nota' });
+        const actions = node('div', { className: 'actions' });
         const move = (text, to) => {
             const choice = press(text, () => {
                 notes.splice(to, 0, ...notes.splice(index, 1));
@@ -389,16 +386,16 @@ function renderNotes() {
 }
 
 function columnRow(column) {
-    const tr = document.createElement('tr');
+    const tr = node('tr');
     const unit = column.units.join(' or ');
-    const name = Object.assign(document.createElement('strong'), { textContent: column.name });
+    const name = node('strong', { textContent: column.name });
     tr.insertCell().append(name);
     tr.insertCell().append(line(column.type), unit ? line(unit) : '');
-    const when = Object.assign(document.createElement('input'), { type: 'text', value: column.when, placeholder: column.period || 'Every date', maxLength: 100 });
+    const when = node('input', { type: 'text', value: column.when, placeholder: column.period || 'Every date', maxLength: 100 });
     when.setAttribute('aria-label', `When ${column.name} exists`);
     when.addEventListener('input', () => { column.when = when.value; });
     tr.insertCell().append(...(column.kind === 'column' ? [when] : [line('Every file')]));
-    const input = Object.assign(document.createElement('textarea'), { value: column.description, maxLength: 300, rows: 1 });
+    const input = node('textarea', { value: column.description, maxLength: 300, rows: 1 });
     input.setAttribute('aria-label', `Description of ${column.name}`);
     const mark = badgeOf('New', 'badge-wait');
     const fit = () => { input.style.height = 'auto'; input.style.height = `${input.scrollHeight + 2}px`; };
@@ -422,11 +419,11 @@ function columnRow(column) {
 }
 
 function resolutionRow(resolution) {
-    const tr = document.createElement('tr');
+    const tr = node('tr');
     const origin = originOf(resolution.label) === 'Native' ? 'Native' : `Derived from ${resolution.sources.map(cadenceText).join(', ')}`;
     [resolution.group, originOf(resolution.label) ? cadenceText(resolution.label) : '1 scan', origin,
         resolution.formats.join(', '), resolution.days ?? '-', ''].forEach(value => { tr.insertCell().textContent = value; });
-    const select = document.createElement('select');
+    const select = node('select');
     select.setAttribute('aria-label', `Access to ${resolution.group}, ${resolutionText(resolution.label)}`);
     select.append(...ACCESS_LEVELS.map(([value, text]) => new Option(text, value, false, value === resolution.access)));
     tr.cells[5].append(select);
@@ -473,7 +470,7 @@ async function save(event) {
 async function reduce(file) {
     const image = await createImageBitmap(file).catch(() => { throw new Error('This file is not an image.'); });
     const scale = Math.min(1, PHOTO_WIDTH / image.width);
-    const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
+    const canvas = node('canvas', { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
     canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
     const write = type => new Promise(resolve => { canvas.toBlob(resolve, type, PHOTO_QUALITY); });
     const webp = await write('image/webp');
@@ -547,7 +544,7 @@ export default async function render() {
     ['input', 'change', 'click'].forEach(type => form.addEventListener(type, () => setTimeout(() => { if (current) refresh(); })));
     $('btn_cancelar_exclusao').addEventListener('click', closeModals);
     $('btn_confirmar_exclusao').addEventListener('click', remove);
-    load();$('ajuda_lista').append(press('How to add an instrument', howToAdd, 'outline'), helpButton(LIST, toggleListHelp));
+    $('ajuda_lista').append(press('How to add an instrument', howToAdd, 'outline'), helpButton(LIST, toggleListHelp));
     $('previa_conteudo').addEventListener('click', event => { if (event.target.closest('a')) event.preventDefault(); });
     guardUnsaved(() => !$('tela_edicao').hidden && snapshot() !== saved);
     await load();

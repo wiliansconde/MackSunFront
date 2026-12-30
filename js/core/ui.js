@@ -13,7 +13,7 @@ export const byId = id => document.getElementById(id);
 export const html = text => document.createRange().createContextualFragment(text);
 
 /** Os botoes do portal. variant: primary, approve, outline, danger, danger-solid ou link. Vazio e o botao comum. */
-export const buttonClass = variant => `btn${variant ? ` btn-${variant}` : ''}`;
+const buttonClass = variant => `btn${variant ? ` btn-${variant}` : ''}`;
 export const press = (text, onclick, variant = '') => node('button', { type: 'button', textContent: text, className: buttonClass(variant), onclick });
 export const submit = (text, variant = 'primary') => node('button', { type: 'submit', textContent: text, className: buttonClass(variant) });
 /** page: o nome da pagina em routes.js, com os valores se houver. */

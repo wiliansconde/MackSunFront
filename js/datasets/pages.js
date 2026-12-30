@@ -198,7 +198,7 @@ export function documentOf({ path, title, description, data, body }) {
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/datasets.css">
 <script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
-<script type="module" src="/js/datasets/refresh.js"></script>
+<script type="module" src="/js/datasets/open-year.js"></script>
 </head>
 <body>
 <header><nav aria-label="Main"><a href="/"><img src="/assets/img/logoMackenzie.png" alt="MackSun, home page"></a><a href="/download-data.html">Download Data</a><a href="/pages/wiki/telescopios.html">Instruments</a><a href="/datasets/">Datasets</a></nav></header>

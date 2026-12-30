@@ -24,7 +24,7 @@ function buildIndex(headings, labels) {
         links.set(h.id, a);
         if (level === 1) {
             if (headings[i + 1] && Number(headings[i + 1].dataset.level) > 1) {
-                const details = node('details', { className: 'manual-index-chapter' });
+                const details = node('details');
                 details.append(node('summary', { textContent: h.textContent }), node('div', {}, a));
                 nav.append(details); parent = details.lastElementChild;
                 a.textContent = labels.overview;
@@ -131,7 +131,5 @@ export default async function render() {
     const { selector, choices } = makeLanguage(kind, lang, labels);
     wireImages(article, labels);
     startNavigation(headings, links, choices, kind);
-    const box = card('', heading(labels[kind], { action: selector }), node('div', { className: 'with-index manual-layout' }, nav, article));
-    box.classList.add('manual-card');
-    return box;
+    return card('', heading(labels[kind], { action: selector }), node('div', { className: 'with-index manual-layout' }, nav, article));
 }

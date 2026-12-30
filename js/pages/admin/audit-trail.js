@@ -26,7 +26,7 @@ const AUDIT_HELP = {
 const show = value => node('td', { textContent: value || 'empty', className: value ? '' : 'audit-empty' });
 
 function details({ record, changes }) {
-    const target = node('div', { className: 'audit-target' }, node('strong', { textContent: 'Record' }), 
+    const target = node('div', { className: 'audit-target' }, node('strong', { textContent: 'Record' }),
         node('dl', {}, ...record.flatMap(({ field, value }) => [node('dt', { textContent: field }), node('dd', { textContent: value })])));
     const table = node('table', { className: 'audit-changes' }, node('tr', {}, ...['Field', 'Old value', 'New value'].map(name => node('th', { scope: 'col', textContent: name }))),
         ...changes.map(({ field, oldValue, newValue }) => node('tr', {}, node('td', { textContent: field }), show(oldValue), show(newValue))));

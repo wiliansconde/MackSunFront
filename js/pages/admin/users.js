@@ -71,7 +71,7 @@ function userForm(user, reload) {
         const changingPassword = password?.isEnabled();
         if (changingPassword) checks.push(...newPasswordChecks());
         if (!validate(checks)) return;
-        const body = { fullName: byId('nome').value.trim(), email: user ? user.email : byId('email').value.trim(), profileType: pickedProfile(), updatedAt: user?.updatedAt };
+        const body = { fullName: byId('nome').value.trim(), profileType: pickedProfile(), ...(user ? { updatedAt: user.updatedAt } : { email: byId('email').value.trim() }) };
         if (changingPassword) {
             const message = `Change the password for ${user.fullName} (${user.email})?\n\n${password.notice}\n\nDo you want to proceed?`;
             if (!window.confirm(message)) return;

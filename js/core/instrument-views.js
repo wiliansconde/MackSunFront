@@ -71,7 +71,7 @@ export function instrumentAbout(item) {
     const series = origin => cadenceList(item.resolutions.filter(({ group, label }) => group === SERIES && originOf(label) === origin));
     const map = item.mapUrl && outside('See on the map', item.mapUrl);
     return node('div', { className: 'telescopio-section' }, node('div', {},
-        node('p', { className: 'subtitulo_telescopio', textContent: item.fullName || '' }),
+        node('p', { textContent: item.fullName || '' }),
         node('div', { className: 'telescopio_texto' }, ...paragraphs),
         node('dl', { className: 'facts' },
             ...row('Frequencies', item.frequency), ...row('Native resolutions', series('Native')), ...row('Derived resolutions', series('Derived')),
