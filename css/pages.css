@@ -392,3 +392,30 @@ td .btn-link { min-height: 0; padding: 0; }
     .about-page .tech-card, .about-page .references { grid-template-columns: 1fr; }
     .about-page .instrument-visual { max-width: 20rem; }
 }
+
+/* Audit trail */
+.audit .table { table-layout: fixed; }
+.audit .table > thead th:nth-child(1) { width: 9.6rem; }
+.audit .table > thead th:nth-child(2) { width: 13%; }
+.audit .table > thead th:nth-child(3) { width: 5.8rem; }
+.audit .table > thead th:nth-child(4) { width: 9.2rem; }
+.audit .table > thead th:nth-child(5) { width: 17%; }
+.audit .table > tbody > tr > td { overflow-wrap: anywhere; }
+.audit-who, .audit-who small, .audit-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.audit-open { display: flex; align-items: center; gap: .45rem; max-width: 100%; padding: .3rem 0; border: 0; background: none; color: var(--accent); font: inherit; text-align: left; cursor: pointer; }
+.audit-open span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-decoration: underline; }
+.audit-open b, .audit-item b { flex: none; white-space: nowrap; }
+.audit-item { display: flex; gap: .45rem; }
+.audit-items { margin: 0 0 .75rem; font-size: var(--size-small); white-space: pre-wrap; }
+.audit-open::before { content: ''; flex: none; width: .45rem; height: .45rem; margin: 0 .15rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.audit-open[aria-expanded=true]::before { transform: rotate(45deg); }
+.audit .table tr.is-open, .audit .table tr.audit-details { background: var(--accent-pale); }
+.audit .table tr.is-open { border-bottom: 0; }
+.audit .audit-details > td { padding: 0 1rem 1rem; }
+.audit-changes { width: 100%; border: 1px solid var(--line); border-collapse: collapse; background: var(--surface); table-layout: fixed; }
+.audit-changes th:first-child { width: 20%; }
+.table .audit-changes td { vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+.audit-empty { color: var(--text-soft); }
+@media (max-width: 1100px) { .audit .table { min-width: 56rem; } }
+.filters:has(#audit_from) > label { flex-basis: 7.5rem; }
+.filters:has(#audit_from) > label:has(.campo_data) { flex-basis: 10.5rem; }

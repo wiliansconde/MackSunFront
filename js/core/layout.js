@@ -24,7 +24,9 @@ export const ADMIN_GROUPS = [
         { page: 'admin-codes', name: 'Code examples', about: 'Python that researchers copy.' }]],
     ['Pipeline', [{ page: 'processing', name: 'Processing history', about: 'What happened to each original file. Use it when a day is missing.' }]],
     ['Documentation', [{ page: 'admin-manual', name: 'Administrator Manual', about: 'A complete guide to operating MackSun, in English and Portuguese.' }]],
-    ['Infrastructure', [{ page: 'admin-infra', name: 'Portal infra', about: 'The cache of the public pages, and the diagnostic logs.' }]]
+    ['Infrastructure', [
+        { page: 'admin-audit', name: 'Audit trail', about: 'Who changed what in the administration, before and after.' },
+        { page: 'admin-infra', name: 'Portal infra', about: 'The cache of the public pages, and the diagnostic logs.' }]]
 ];
 export const DOCUMENTATION = [
     { page: 'how-to-download', name: 'How to download', about: 'Step by step, with pictures of the screen: choose the data, get the files and open them.' },

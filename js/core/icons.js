@@ -14,6 +14,7 @@ export const AREA_ICONS = {
     "admin-maps": "<path d='M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0' /><path d='M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7' />",
     "admin-codes": "<path d='M7 8l-4 4l4 4' /><path d='M17 8l4 4l-4 4' /><path d='M14 4l-4 16' />",
     processing: "<path d='M12 7v5l3 3' /><path d='M13 20.94a9 9 0 1 0 -4.087 -.49' /><path d='M4 21h5v-5' />",
+    "admin-audit": "<path d='M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2' /><path d='M9 3h6v4h-6z' /><path d='M9 14l2 2l4 -4' />",
     "admin-infra": "<path d='M4 4h16v5h-16z' /><path d='M4 15h16v5h-16z' /><path d='M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6' />",
     "my-profile": "<path d='M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0' /><path d='M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2' />",
     "change-password": "<path d='M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6' /><path d='M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0' /><path d='M8 11v-4a4 4 0 1 1 8 0v4' />",

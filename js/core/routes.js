@@ -35,6 +35,7 @@ const ROUTES = {
     'admin-codes': '/pages/admin/wiki-management/index.html',
     'edit-code': '/pages/admin/wiki-management/edit.html',
     processing: '/pages/admin/view-file-processing-list/index.html',
+    'admin-audit': '/pages/admin/audit-trail/index.html',
     'admin-infra': '/pages/admin/portal-infra/index.html'
 };
 
