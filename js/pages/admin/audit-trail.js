@@ -1,9 +1,10 @@
 import { call } from '../../core/api.js';
-import { formatMoment } from '../../core/labels.js';
 import { withQuery } from '../../core/routes.js';
 import { busy, byId, card, choiceOf, dataTable, failed, heading, inputOf, node, pager, press, submit, text, withDates, withIcon } from '../../core/ui.js';
 import { PORTAL } from './common.js';
 
+/* So aqui a hora e a do Brasil, em qualquer computador. O resto do portal e em UTC, como o dado cientifico. */
+const BRAZIL_TIME = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
 const FIELDS = ['who', 'action', 'object', 'contains', 'from', 'to'];
 const AUDIT_HELP = {
     title: 'How to use the Audit trail', intro: 'Everything that an administrator changed in the portal, from the newest to the oldest. This page only shows: nothing here can be changed or erased.',
@@ -13,8 +14,9 @@ const AUDIT_HELP = {
         ['Where does Contains look?', 'In the item, and in the names and the values, old and new, of the fields that changed.'],
         ['What are Action and Object?', 'The names that the database uses. Action is insert, update or delete. Object is the collection, such as flares or users.'],
         ['Why does a deleted user appear as update?', 'The portal keeps the account and marks it as deleted. See changes shows deleted from false to true.'],
-        ['Why are there two lines for one thing that I did?', 'One line is one object in the database. Approving a request changes the request and creates the account.']],
+        ['Why are there several lines for one thing that I did?', 'One line is one object in the database. Approving 12 maps at once makes 12 lines. Approving a request changes the request and creates the account.']],
     know: [
+        ['Is the time in UTC?', 'No. When, From and To use the time of Brazil (Brasília). The dates inside See changes are in UTC, as the database keeps them.'],
         ['Can I see an old password?', 'No. The audit only shows that it changed. For a photo, it shows the size.'],
         ['What does not appear here?', 'What the pipeline sends, what visitors and researchers do, and changes made by hand in the database.'],
         ['How long is it kept?', 'Two years. Older lines are erased by the database.']],
@@ -23,10 +25,14 @@ const AUDIT_HELP = {
 
 const show = value => node('td', { textContent: value || 'empty', className: value ? '' : 'audit-empty' });
 
-function details({ items, changes }) {
+/** As partes do nome de um registro. A data perde o T e os milissegundos, para dar para ler. */
+const partsOf = item => item.split(/, |\|/).map(part => part.replace(/T(\d\d:\d\d:\d\d)[.\d]*Z$/, ' $1'));
+
+function details({ item, changes }) {
+    const target = node('div', { className: 'audit-target' }, node('strong', { textContent: 'Item' }), node('p', {}, ...partsOf(item).map(part => node('span', { textContent: part }))));
     const table = node('table', { className: 'audit-changes' }, node('tr', {}, ...['Field', 'Old value', 'New value'].map(name => node('th', { scope: 'col', textContent: name }))),
         ...changes.map(({ field, oldValue, newValue }) => node('tr', {}, node('td', { textContent: field }), show(oldValue), show(newValue))));
-    return node('tr', { className: 'audit-details' }, node('td', { colSpan: 6 }, items.length > 1 && node('p', { className: 'audit-items', textContent: items.join('\n') }), table));
+    return node('tr', { className: 'audit-details' }, node('td', { colSpan: 6 }, target, table));
 }
 
 /** O antes e depois abre na linha de baixo. */
@@ -45,13 +51,13 @@ function changesLink(record) {
 /** O principal em cima e o complemento pequeno embaixo. O que nao cabe fica no tooltip. */
 const stacked = (main, more, title) => node('div', { className: 'audit-cell', title }, main, more && node('small', { textContent: more }));
 
-function itemCell({ items }) {
-    const [first, ...rest] = items[0].split(', ');
-    return stacked(first, [...rest, ...(items.length > 1 ? [`and ${items.length - 1} more`] : [])].join(', '), items.join('\n'));
+function itemCell({ item }) {
+    const [first, ...rest] = partsOf(item);
+    return stacked(first, rest.join(', '), [first, ...rest].join(', '));
 }
 
 const columns = names => [
-    { text: 'When (UTC)', cell: ({ when }) => formatMoment(when) }, { text: 'Who', cell: ({ who }) => stacked(names[who] || who, names[who] && who, who) },
+    { text: 'When (Brazil)', cell: ({ when }) => BRAZIL_TIME.format(new Date(when)) }, { text: 'Who', cell: ({ who }) => stacked(names[who] || who, names[who] && who, who) },
     { text: 'Action', cell: ({ action }) => action }, { text: 'Object', cell: ({ object }) => stacked(object, '', object) },
     { text: 'Item', cell: itemCell }, { text: 'Changes', cell: changesLink }];
 
