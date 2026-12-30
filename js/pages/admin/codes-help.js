@@ -8,6 +8,6 @@ export const CODES_HELP = {
         ['What makes a good example?', 'It is short, runs without changes in a file downloaded from the portal, and does one thing: read, plot or compare.'],
         ['How do I write the title?', 'Start with a verb: "Read a 1 s CSV file", "Plot the signal of one channel".'],
         ['Which format do I choose?', 'The format of the file that the code opens.']],
-    tech: [['Where is it saved?', PORTAL('wiki')], ['Which fields?', 'instrument, format, title, description, code, author'], ['Who is the author?', 'Your name, filled in by the portal']],
+    tech: [['Where is it saved?', PORTAL('code_examples')], ['Which fields?', 'instrument, format, title, description, code, author'], ['Who is the author?', 'Your name, filled in by the portal']],
     know: [['Does the portal test the code?', 'No. Run it before publishing. If the columns of the files change, correct the example.'], ['Can one example serve several instruments?', 'Yes. Mark all of them.']]
 };
