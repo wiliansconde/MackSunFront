@@ -1,4 +1,4 @@
-import { MAPS, SERIES, milliseconds, productText } from './labels.js';
+import { MAPS, SERIES, formatText, milliseconds, productText } from './labels.js';
 import { link, node, press } from './ui.js';
 
 /** As escolhas de dado como botoes, na previa do cadastro. */
@@ -49,7 +49,7 @@ export function renderFilesPage(prefix, item, wanted, showChoices = buttonsIn(`$
         });
         return node('div', { className: 'table-wrap' }, table);
     }
-    const formats = product.formats.map(format => format.replace('_MAP', '')).join(' and ');
+    const formats = product.formats.map(formatText).join(' and ');
     const tables = layouts.filter(layout => layout.resolutions.includes(chosenKey));
     const files = tables.map(layout => {
         const place = column => { const index = layout.columns.indexOf(column.names[0]); return index < 0 ? 999 : index; };

@@ -42,7 +42,7 @@ const chooseTheData = () => part([figure(SCREENS.search, 'The Download Data page
         'Up to 30 days per search, or 90 with the CRAAM Researcher profile. For more, search again with the next period.')),
     step(3, 'Format', list([strong('FITS: '), 'the standard of astronomy. It keeps the units and the description of the instrument inside the file.'],
         [strong('CSV: '), 'text, for any program. The separator is the pipe (|). It exists only for 1 s and metadata.'],
-        [strong('FITS and PNG: '), 'only for the solar maps. The values of the image, and the picture ready to see.'])),
+        [strong('FITS and PNG: '), 'only for images, such as the solar maps. The values of the image, and a picture ready to see.'])),
     step(4, 'Search', text('The files appear below the form. If there is no data on those days, the page suggests the nearest ones.')));
 
 const getTheFiles = () => part([figure(SCREENS.result, 'The result of a search, with three numbered blocks: 5 the buttons of one file, 6 Copy all URLs, 7 Download all.'),

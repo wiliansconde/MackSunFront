@@ -28,6 +28,9 @@ export function productText(key) {
     return group === SERIES ? resolutionText(label) : group;
 }
 
+/** FITS_IMAGE: "FITS". Para quem baixa, e um FITS como os outros. */
+export const formatText = format => format.replace('_IMAGE', '');
+
 /** O tamanho como o sistema operacional mostra. */
 export const sizeText = bytes => (bytes < 1e5 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : bytes < 1e9 ? `${(bytes / 1e6).toFixed(1)} MB` : `${(bytes / 1e9).toFixed(1)} GB`);
 

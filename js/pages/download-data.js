@@ -109,7 +109,7 @@ const date = (id, label, key) => field(label, inputOf(id, { type: 'date', value:
 function formatChoice(isOffered) {
     const options = Object.keys(FORMATS).map(name => node('label', { className: 'choice' },
         node('input', { type: 'radio', name: 'formato', checked: name === format, disabled: !isOffered(name), onchange: () => { format = name; } }),
-        FORMATS[name].length > 1 && !isOffered(name) ? `${name} (solar maps only)` : name));
+        FORMATS[name].length > 1 && !isOffered(name) ? `${name} (images only)` : name));
     const group = node('div', { className: 'field field-choices', role: 'radiogroup' }, node('span', { id: 'formato_nome', textContent: 'File type' }), node('div', { className: 'choices' }, ...options));
     group.setAttribute('aria-labelledby', 'formato_nome');
     return group;
@@ -132,7 +132,7 @@ function draw() {
             lock && node('p', { className: 'notice' }, node('strong', { textContent: 'All data is free. ' }), lock[0], link(...lock[1])), node('div', { className: 'choice-groups' }, ...instruments.map(instrumentCard))),
         node('div', { className: 'duas' },
             part('2. Period (UTC)', node('div', { className: 'fields' }, date('inicio', 'Start', 'from'), date('fim', 'End', 'to')), node('p', { className: 'hint', id: 'periodo' })),
-            part('3. Format', formatChoice(isOffered), node('p', { className: 'hint' }, isOffered('CSV') ? 'FITS for research, CSV for any program. ' : choice.group === MAPS ? 'The data in FITS and the image in PNG. ' : 'CSV exists only for 1 s and metadata. ',
+            part('3. Format', formatChoice(isOffered), node('p', { className: 'hint' }, isOffered('CSV') ? 'FITS for research, CSV for any program. ' : isOffered('FITS and PNG') ? 'The data in FITS and a picture to see in PNG. ' : 'CSV exists only for 1 s and metadata. ',
                 link('See the columns', withQuery('columns', { instrument: choice.instrument, data: `${choice.group}|${choice.label}` }))))),
         node('div', { className: 'form-actions' }, press('Clear', clear, 'outline'), withIcon('search', submit('Search'))));
     byId('busca').replaceChildren(card('', form));

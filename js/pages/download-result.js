@@ -1,11 +1,11 @@
 /* O resultado da busca: a tabela, as paginas, o download e a copia dos enderecos. */
 import { call } from '../core/api.js';
-import { MAPS, SERIES, cadenceText, formatMoment, originOf, plural, resolutionText, sizeText } from '../core/labels.js';
+import { MAPS, SERIES, cadenceText, formatMoment, formatText, originOf, plural, resolutionText, sizeText } from '../core/labels.js';
 import { withQuery } from '../core/routes.js';
 import { busy, card, closeButton, closeModals, copyText, dialog, link, node, pager, press, text, withIcon } from '../core/ui.js';
 
 /** O nome na tela e os formatos do back. */
-export const FORMATS = { FITS: ['FITS'], CSV: ['CSV'], 'FITS and PNG': ['FITS_MAP', 'PNG'] };
+export const FORMATS = { FITS: ['FITS'], CSV: ['CSV'], 'FITS and PNG': ['FITS_IMAGE', 'PNG'] };
 const ROWS = 20;
 const ALL_ROWS = 9999;
 const DOWNLOAD_INTERVAL_MS = 5000;
@@ -82,7 +82,7 @@ export class SearchResult {
     lines(row) {
         if (!row.parts.length) return [line(row, contentOf(row))];
         const kind = row.parts.every(isHour) ? 'hourly files' : 'files';
-        const parts = row.parts.map(part => { const tr = line(part, [`${part.windowStart.slice(11, 16)} to ${hourText(part.windowEnd)}`]); tr.hidden = true; tr.className = 'hour-row'; return tr; });
+        const parts = row.parts.map(part => { const tr = line(part, [`${part.windowStart.slice(11, 16)} to ${hourText(part.windowEnd)}`, pictureOf(part)].filter(Boolean)); tr.hidden = true; tr.className = 'hour-row'; return tr; });
         const toggle = press(`Show ${row.parts.length} ${kind}`, () => {
             const open = parts[0].hidden;
             parts.forEach(tr => { tr.hidden = !open; });
@@ -102,12 +102,18 @@ export class SearchResult {
     }
 }
 
-/** O mapa mostra a imagem. A serie diz de onde veio. */
-function contentOf({ group, label, sourceCadence, files, frequency }) {
-    const image = group === MAPS && files.find(({ format }) => format === 'PNG');
-    if (image) return [node('a', { href: image.url, target: '_blank', rel: 'noopener' }, node('img', { className: 'thumbnail', src: image.url, loading: 'lazy', alt: `Solar map, ${frequency}` }))];
-    if (group !== SERIES) return [group];
-    return [node('div', { textContent: resolutionText(label) }), originOf(label) === 'Derived' && node('small', { className: 'hint', textContent: `From ${cadenceText(sourceCadence)}` })].filter(Boolean);
+/** A figura do arquivo, quando ele tem PNG. A soma do dia nao tem endereco, e cada arquivo do dia mostra a sua. */
+function pictureOf({ files, frequency }) {
+    const image = files.find(({ format, url }) => format === 'PNG' && url);
+    return image && node('a', { href: image.url, target: '_blank', rel: 'noopener' }, node('img', { className: 'thumbnail', src: image.url, loading: 'lazy', alt: `Solar image, ${frequency}` }));
+}
+
+/** A imagem, quando existe. A serie diz tambem a resolucao e de onde veio. */
+function contentOf(row) {
+    const { group, label, sourceCadence } = row;
+    const picture = pictureOf(row);
+    if (group !== SERIES) return [picture || group];
+    return [picture, node('div', { textContent: resolutionText(label) }), originOf(label) === 'Derived' && node('small', { className: 'hint', textContent: `From ${cadenceText(sourceCadence)}` })].filter(Boolean);
 }
 
 function line({ dataStart, dataEnd, frequency, records, files, parts = [] }, content) {
@@ -120,7 +126,7 @@ const formatSeconds = instant => `${formatMoment(instant)}${instant.slice(16, 19
 
 /** Arquivo sem endereco e a soma do dia: o botao leva os arquivos do dia naquele formato. */
 function fileLine(file, parts) {
-    const name = `${file.format.replace('_MAP', '')}, ${sizeText(file.size)}`;
+    const name = `${formatText(file.format)}, ${sizeText(file.size)}`;
     if (!file.url) {
         const files = parts.flatMap(part => part.files.filter(({ format }) => format === file.format));
         return node('div', { className: 'actions' }, withIcon('download', press(`${name}, ${plural(files.length, 'file')}`, () => confirmDownload(files))),

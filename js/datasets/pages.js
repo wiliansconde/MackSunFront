@@ -1,5 +1,7 @@
 /* As paginas de dataset, feitas para os buscadores: HTML simples, com todo o texto na pagina.
    Funcoes que so montam texto, para servir ao gerador diario e ao navegador. */
+import { formatText } from '../core/labels.js';
+
 export const SITE = 'https://www.macksun.org';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const OPEN_YEARS = 3;
@@ -22,7 +24,7 @@ const nameOf = item => `${item.instrument} ${hasObservations(item) ? 'data' : 'm
 const headingOf = item => `Solar ${hasObservations(item) ? 'data' : 'metadata'}${item.frequency ? ` at ${item.frequency}` : ''}: ${item.fullName ? `${item.fullName} (${item.instrument})` : item.instrument}`;
 const firstDay = ({ days }) => days[0].day;
 const lastDay = ({ days }) => days.at(-1).day;
-const formatsOf = item => unique(item.resolutions.flatMap(({ formats }) => formats || []).map(format => format.replace('FITS_MAP', 'FITS')));
+const formatsOf = item => unique(item.resolutions.flatMap(({ formats }) => formats || []).map(formatText));
 const accessOf = ({ access }) => ({
     PUBLIC: 'Public', REGISTERED: 'Account required', RESEARCHER: 'CRAAM access required'
 })[access] || 'Check access requirements';
@@ -158,7 +160,7 @@ ${licenseOf(item) === LICENSE ? `<p>Free for research and other non-commercial u
 <h2>Available products</h2>
 ${table(['Data', 'Resolution', 'Formats', 'Access', 'Content'], item.resolutions.map(product => [
     product.group, product.label === 'map' ? 'Per scan' : `${cadence(product.label)} ${originOf(product.label)}`.trim(),
-    unique((product.formats || []).map(format => format.replace('FITS_MAP', 'FITS'))).join(', ') || 'Check availability',
+    unique((product.formats || []).map(formatText)).join(', ') || 'Check availability',
     accessOf(product), product.description
 ]))}
 ${measures.length ? `<h2>What is measured</h2>
